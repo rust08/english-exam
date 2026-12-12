@@ -1,48 +1,74 @@
 import { useState, useEffect } from "react";
-import { initial, restore, type Progress } from "./progress.ts";
-const key = "kamchatka.lesson1.v2";
-function read() {
-  return restore(
-    localStorage.getItem(key) ?? localStorage.getItem("kamchatka.lesson1.v1"),
+import { lessons, engines, type Lesson } from "./catalog.ts";
+import type { Progress } from "./progress.ts";
+function read(l: Lesson) {
+  return engines[l.id].restore(
+    localStorage.getItem(l.storage) ??
+      (l.legacy ? localStorage.getItem(l.legacy) : null),
   );
 }
-function load() {
+function load(l: Lesson) {
   try {
-    return { p: read(), saved: true };
+    return { p: read(l), saved: true };
   } catch {
-    return { p: initial, saved: false };
+    return { p: engines[l.id].initial, saved: false };
   }
 }
 export function useProgress() {
-  const [{ p, saved }, set] = useState(load);
+  const [state, set] = useState(() =>
+    Object.fromEntries(lessons.map((l) => [l.id, load(l)])),
+  );
   useEffect(() => {
     function sync() {
-      const current = load();
-      if (current.saved)
-        set((prev) => (current.p.revision > prev.p.revision ? current : prev));
+      for (const l of lessons) {
+        const current = load(l);
+        if (current.saved)
+          set((prev) =>
+            current.p.revision > prev[l.id].p.revision
+              ? { ...prev, [l.id]: current }
+              : prev,
+          );
+      }
     }
     window.addEventListener("storage", sync);
     sync();
     return () => window.removeEventListener("storage", sync);
   }, []);
-  async function change(update: Partial<Progress>) {
-    const next = { ...p, ...update, revision: p.revision + 1 };
-    function commit() {
-      // Re-read inside the lock even if the storage event hasn't arrived yet.
-      const current = read();
-      if (current.revision > p.revision) {
-        set({ p: current, saved: true });
-        return;
+  return lessons.map((lesson) => {
+    const { id, storage } = lesson;
+    const engine = engines[id];
+    const { p, saved } = state[id];
+    async function change(update: Partial<Progress>) {
+      const next = { ...p, ...update, revision: p.revision + 1 };
+      next.earned = engine.earned(next);
+      function publish(value: Progress, ok: boolean) {
+        set((prev) => ({ ...prev, [id]: { p: value, saved: ok } }));
       }
-      localStorage.setItem(key, JSON.stringify(next));
-      set({ p: next, saved: true });
+      function commit() {
+        const current = read(lesson);
+        if (current.revision > p.revision) {
+          publish(current, true);
+          return;
+        }
+        localStorage.setItem(storage, JSON.stringify(next));
+        publish(next, true);
+      }
+      try {
+        if (navigator.locks) await navigator.locks.request(storage, commit);
+        else commit();
+      } catch {
+        publish(next, false);
+      }
     }
-    try {
-      if (navigator.locks) await navigator.locks.request(key, commit);
-      else commit();
-    } catch {
-      set({ p: next, saved: false });
-    }
-  }
-  return { p, saved, change };
+    return {
+      lesson,
+      p,
+      saved,
+      change,
+      engine,
+      result: engine.results(p),
+      pending: engine.pending(p),
+    };
+  });
 }
+export type Session = ReturnType<typeof useProgress>[number];

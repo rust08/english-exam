@@ -1,3 +1,4 @@
+import { snapshot } from "./snapshot.mjs";
 import { recoverHistory, regressions, allAssisted } from "./regressions.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -35,10 +36,7 @@ try {
           name,
         );
         if (name)
-          await page.screenshot({
-            path: "screens/" + width + "-" + name + ".png",
-            fullPage: true,
-          });
+          await snapshot(page, "screens/" + width + "-" + name + ".png");
       }
       async function click(name) {
         const b = page.getByRole("button", { name, exact: true });
@@ -154,7 +152,16 @@ try {
         JSON.parse(localStorage.getItem("kamchatka.lesson1.v2")),
       );
       assert.equal(state.original.be.value, assisted ? "is" : "am");
+      assert.deepEqual(state.earned, [assisted ? "retry" : "solo"]);
       await click("Вернуться на главную");
+      await see("Мои значки · 2");
+      await see("К повторению · 6");
+      if (assisted) await check("completed");
+      await see("Завершено уроков · 1");
+      await page.getByRole("link", { name: "Повторение", exact: true }).click();
+      await see("Тем для повторения · 6");
+      if (assisted) await check("mistakes");
+      await page.goBack();
       await click("Итоги");
       assert.deepEqual(errors, []);
       console.log(width, assisted ? "с помощью" : "самостоятельно", "OK");

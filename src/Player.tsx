@@ -1,0 +1,345 @@
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Lightbulb, Star, NotebookPen } from "lucide-react";
+import { correct } from "./progress";
+import { Exercise } from "./Exercise";
+import { Listen } from "./Audio";
+import type { Session } from "./useProgress";
+export function Player({ session }: { session: Session }) {
+  const navigate = useNavigate();
+  const {
+    p,
+    change,
+    lesson: { steps, intro, note, id: lessonId },
+    engine: { results, restart },
+  } = session;
+  const page = p.page === "home" ? "intro" : p.page;
+  useEffect(() => {
+    if (p.page === "home") void change({ page: "intro" });
+  }, [p.page]);
+  const { points, completed, badge, missed, helped, alone } = results(p);
+  const step = steps.find((s) => s.id === p.queue[p.index])!;
+  const task = p.extra || p.review ? step.extra : step.main;
+  const id = step.id + (p.extra ? "-extra" : "");
+  const attempt = p.answers[id];
+  const ok = attempt && correct(attempt.value, task.answer);
+  const last = p.index === p.queue.length - 1;
+  function submit(value: string) {
+    change({ answers: { ...p.answers, [id]: { value, help: p.hint } } });
+  }
+  function next() {
+    change({
+      page: last
+        ? "finish"
+        : !p.review &&
+            steps.find((s) => s.id === p.queue[p.index + 1])?.main.time &&
+            intro.clock
+          ? "clock"
+          : "practice",
+      index: last ? p.index : p.index + 1,
+      extra: false,
+      hint: false,
+    });
+  }
+  useEffect(() => {
+    document.querySelector<HTMLElement>("h1")?.focus();
+    window.scrollTo(0, 0);
+    return () => window.speechSynthesis?.cancel();
+  }, [page, id]);
+  useEffect(() => {
+    if (attempt && page === "practice")
+      document.querySelector<HTMLElement>(".feedback")?.focus();
+  }, [attempt, page]);
+  return (
+    <>
+      {" "}
+      <section className="card">
+        {page === "intro" ? (
+          <>
+            <b>Знакомство</b>
+            <h1 tabIndex={-1}>{intro.heading}</h1>
+            <Listen phrase={intro.phrase} />
+            <p>{intro.translation}</p>
+            {intro.parts.map(([part, text]) => (
+              <p className="part" key={part}>
+                <strong>{part}</strong>
+                {text}
+              </p>
+            ))}
+            <details>
+              <summary>Ещё проще</summary>
+              <p>{intro.grammar}</p>
+              {intro.pronouns && (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Кто</th>
+                      <th>to be</th>
+                      <th>Пример</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {intro.pronouns.map(([en, ru, verb, example, meaning]) => (
+                      <tr key={en}>
+                        <th scope="row">
+                          {en}
+                          <small>{ru}</small>
+                        </th>
+                        <td>{verb}</td>
+                        <td>
+                          <span lang="en">{example}</span>
+                          <small>{meaning}</small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {intro.articleHeading && <h3>{intro.articleHeading}</h3>}
+              <p>{intro.articles}</p>
+              <div className="row">
+                {intro.comparison?.map((c) => (
+                  <span key={c}>{c}</span>
+                ))}
+              </div>
+            </details>
+            {intro.forms && (
+              <div className="row forms">
+                {intro.forms.map((f) => (
+                  <strong key={f}>{f}</strong>
+                ))}
+              </div>
+            )}
+            <button
+              className="primary"
+              onClick={() => change({ page: "practice" })}
+            >
+              К заданиям <ArrowRight />
+            </button>
+          </>
+        ) : page === "clock" ? (
+          <>
+            <b>Перед шагом {p.index + 1}</b>
+            <h1 tabIndex={-1}>{intro.timeHeading}</h1>
+            <div
+              className="clock"
+              role="img"
+              aria-label={"Часы " + task.answer}
+            >
+              <div
+                style={{
+                  transform: "rotate(" + ((task.time ?? 0) + 0.5) * 30 + "deg)",
+                }}
+              />
+            </div>
+            {intro.clock?.map((phrase) => (
+              <Listen key={phrase} phrase={phrase} />
+            ))}
+            <p>{intro.time}</p>
+            <details>
+              <summary>{intro.timeDetails}</summary>
+              {intro.compareTime}
+            </details>
+            <button
+              className="primary"
+              onClick={() => change({ page: "practice" })}
+            >
+              К заданию <ArrowRight />
+            </button>
+          </>
+        ) : page === "finish" ? (
+          <>
+            {badge && (
+              <b>
+                <Star /> Значок «Первый урок»
+              </b>
+            )}
+            <h1 tabIndex={-1}>
+              {p.review ? "Повторение завершено!" : "Урок пройден!"}
+            </h1>
+            <p>
+              Завершено заданий · {completed} из {p.queue.length}
+            </p>
+            <strong>
+              За активность · {points} из {steps.length} баллов
+            </strong>
+            <small>
+              {!badge
+                ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
+                : p.original
+                  ? "Баллы и значок уже получены за первый урок."
+                  : "Баллы даются за выполнение, даже с подсказкой."}
+            </small>
+            <p>
+              {alone.length === completed
+                ? "Все задания получились самостоятельно!"
+                : alone.length
+                  ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
+                  : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
+            </p>
+            {p.original && (
+              <details>
+                <summary>Первое прохождение</summary>
+                {steps.map((s) => (
+                  <p key={s.id}>
+                    {s.topic} — {p.original![s.id].value || "Не знаю"}{" "}
+                    <small>
+                      {!correct(p.original![s.id].value, s.main.answer)
+                        ? "На повторение"
+                        : p.original![s.id].help
+                          ? "С подсказкой"
+                          : "Самостоятельно"}
+                    </small>
+                  </p>
+                ))}
+              </details>
+            )}
+            {[alone, helped, missed].map((list, i) => (
+              <div key={i}>
+                <h3>
+                  {["Самостоятельно", "С помощью", "Что повторить"][i]} ·{" "}
+                  {list.length}
+                </h3>
+                {list.map((s) => (
+                  <details key={s.topic}>
+                    <summary>{s.topic}</summary>
+                    {(p.review ? s.extra : s.main).why}
+                  </details>
+                ))}
+              </div>
+            ))}
+            {missed.length > 0 && (
+              <button
+                className="primary"
+                onClick={() => change(restart(p, true))}
+              >
+                Повторить ошибки
+              </button>
+            )}
+            <button className="again" onClick={() => change(restart(p, false))}>
+              Пройти урок ещё раз
+            </button>
+            <button className="again" onClick={() => navigate("/")}>
+              Вернуться на главную
+            </button>
+          </>
+        ) : (
+          <>
+            <b>
+              {p.extra
+                ? "Ещё один пример"
+                : (p.review ? "Повторение · " : "Шаг ") +
+                  (p.index + 1) +
+                  " из " +
+                  p.queue.length}
+            </b>
+            <p>
+              {task.instruction ??
+                (task.time
+                  ? "Послушай и выбери время"
+                  : task.kind === "input"
+                    ? "Введи ответ"
+                    : task.kind === "order"
+                      ? "Собери фразу по-английски"
+                      : "Выбери пропущенное слово")}
+            </p>
+            <h1 tabIndex={-1}>{task.prompt}</h1>
+            {task.time && (
+              <>
+                <div
+                  className="clock"
+                  aria-label={"Часы " + task.answer}
+                  role="img"
+                >
+                  <div
+                    style={{
+                      transform: "rotate(" + (task.time + 0.5) * 30 + "deg)",
+                    }}
+                  />
+                </div>
+                <Listen phrase={task.audio!} />
+              </>
+            )}
+            {!attempt ? (
+              <>
+                <Exercise
+                  key={id}
+                  draftId={lessonId + "." + task.id + "." + p.revision}
+                  task={task}
+                  submit={submit}
+                />
+                <div className="row">
+                  <button className="link" onClick={() => submit("")}>
+                    Не знаю
+                  </button>
+                  {!p.hint && (
+                    <button
+                      className="link"
+                      onClick={() => change({ hint: true })}
+                    >
+                      <Lightbulb />
+                      Подсказка
+                    </button>
+                  )}
+                </div>
+                {p.hint && <p role="status">{step.hint}</p>}
+              </>
+            ) : (
+              <>
+                <div tabIndex={-1} className="feedback">
+                  <strong>
+                    {ok
+                      ? "Верно!"
+                      : attempt.value
+                        ? "Пока не совсем. Разберём вместе."
+                        : "Давай разберём вместе."}
+                  </strong>
+                  {!ok && attempt.value && <p>Твой ответ — {attempt.value}</p>}
+                  <p>
+                    Правильный ответ —{" "}
+                    <strong lang="en">
+                      {task.time
+                        ? task.audio
+                        : task.kind === "order"
+                          ? task.answer + "."
+                          : task.prompt.replace("___", task.answer)}
+                    </strong>
+                  </p>
+                  {!ok && task.kind === "choice" && attempt.value && (
+                    <p>{task.errors[attempt.value]}</p>
+                  )}
+                  {(ok || task.kind !== "choice" || !attempt.value) && task.why}
+                  {task.repeat && (
+                    <>
+                      <p>Повтори вслух. Можно сказать ещё короче.</p>
+                      <Listen phrase={task.repeat} />
+                    </>
+                  )}
+                  <details>
+                    <summary>Подробнее</summary>
+                    {!ok && task.kind === "choice" && attempt.value && (
+                      <p>{task.why}</p>
+                    )}
+                    {step.hint}
+                  </details>
+                </div>
+                {!ok && !p.extra && !p.review && (
+                  <button onClick={() => change({ extra: true, hint: false })}>
+                    Ещё один пример
+                  </button>
+                )}
+                <button className="primary" onClick={next}>
+                  {last ? "К итогам" : "Дальше"} <ArrowRight />
+                </button>
+              </>
+            )}
+          </>
+        )}
+      </section>
+      <Link className="back" state={{ lessonId }} to={"/notes/" + note}>
+        <NotebookPen />
+        Открыть конспект
+      </Link>
+    </>
+  );
+}

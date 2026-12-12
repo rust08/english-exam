@@ -1,55 +1,47 @@
 import { useRef, useLayoutEffect, useState } from "react";
-import { Volume2 } from "lucide-react";
+
 import type { Task } from "./lesson.ts";
-export function Listen({ phrase }: { phrase: string }) {
-  const [failed, set] = useState(false);
-  function speak() {
-    try {
-      const voice = window.speechSynthesis
-        .getVoices()
-        .find((v) => /^en[-_]/i.test(v.lang));
-      if (!voice) return set(true);
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(phrase);
-      u.voice = voice;
-      u.lang = voice.lang;
-      u.rate = 0.83;
-      u.onerror = (e) => {
-        if (!["interrupted", "canceled"].includes(e.error)) set(true);
-      };
-      set(false);
-      speechSynthesis.speak(u);
-    } catch {
-      set(true);
-    }
-  }
-  return (
-    <div>
-      <button
-        className="audio"
-        onClick={speak}
-        aria-label={"Послушать " + phrase}
-      >
-        <Volume2 />
-        <span lang="en">{phrase}</span>
-      </button>
-      {failed && (
-        <p role="status">
-          Озвучка недоступна. Можно прочитать фразу и идти дальше.
-        </p>
-      )}
-    </div>
-  );
-}
 export function Exercise({
+  draftId,
   task,
   submit,
 }: {
+  draftId: string;
   task: Task;
   submit: (value: string) => void;
 }) {
-  const [words, set] = useState<string[]>([]);
-  const [value, write] = useState("");
+  // A draft belongs only to this tab and revision. It never counts as an answer.
+  const [draft] = useState(() => {
+    try {
+      const raw = JSON.parse(
+        sessionStorage.getItem("kamchatka.draft") || "null",
+      );
+      if (raw?.id === draftId && typeof raw.value === "string")
+        return raw.value as string;
+    } catch {}
+    return "";
+  });
+  const [words, set] = useState<string[]>(() => {
+    if (task.kind !== "order" || !draft) return [];
+    const tokens = draft.split(" ");
+    return tokens.every((w) => task.options.includes(w)) &&
+      new Set(tokens).size === tokens.length
+      ? tokens
+      : [];
+  });
+  const [value, write] = useState(task.kind === "input" ? draft : "");
+  useLayoutEffect(() => {
+    if (task.kind === "choice") return;
+    try {
+      sessionStorage.setItem(
+        "kamchatka.draft",
+        JSON.stringify({
+          id: draftId,
+          value: task.kind === "order" ? words.join(" ") : value,
+        }),
+      );
+    } catch {}
+  }, [draftId, task.kind, words, value]);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const check = useRef<HTMLButtonElement>(null);
   const target = useRef<string | null>(null);

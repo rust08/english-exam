@@ -1,6 +1,10 @@
 export const intro = {
   source: "Пособие, тема 1, с. 5–6 и DEV-01",
   title: "Как сказать, кто я и который час",
+  heading: "Как представиться",
+  articleHeading: "Когда нужны a и an?",
+  timeHeading: "Половина восьмого",
+  timeDetails: "Когда нужен at?",
   phrase: "I am a student.",
   translation: "Я студентка",
   parts: [
@@ -39,6 +43,7 @@ export const intro = {
   forms: ["I → am", "he / she / it → is", "we / you / they → are"],
 };
 export type Task = {
+  instruction?: string;
   prompt: string;
 
   answer: string;
@@ -217,12 +222,14 @@ export const steps = [
     {
       prompt: "It ___ seven thirty.",
       kind: "input",
+      instruction: "Введи только глагол",
       answer: "is",
       why: "С it используем is. It is seven thirty — сейчас 7:30.",
     },
     {
       prompt: "It ___ ten o’clock.",
       kind: "input",
+      instruction: "Введи только глагол",
       answer: "is",
       why: "Час изменился, но с it по-прежнему нужен is. Сейчас десять.",
     },
