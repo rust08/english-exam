@@ -431,3 +431,21 @@ details[open] summary {
     flex-basis: 100%;
   }
 }
+table {
+  width: 100%;
+  font-size: 15px;
+  border-collapse: collapse;
+  text-align: left;
+}
+td,
+th {
+  padding: 8px 3px;
+  border-bottom: 1px solid #d1ddea;
+}
+.again {
+  width: 100%;
+  margin-top: 12px;
+}
+.audio {
+  margin-top: 10px;
+}

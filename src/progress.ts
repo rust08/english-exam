@@ -1,34 +1,159 @@
-import { steps } from "./lesson.ts";
+import { steps, type Task } from "./lesson.ts";
 export type Attempt = { value: string; help: boolean };
+type Answers = Record<string, Attempt>;
 export type Progress = {
-  page: "home" | "intro" | "practice" | "finish";
+  version: 2;
+  revision: number;
+  page: "home" | "intro" | "practice" | "clock" | "finish";
+  queue: string[];
   index: number;
   extra: boolean;
-  answers: Record<string, Attempt>;
   hint: boolean;
+  answers: Answers;
+  original?: Answers;
+  review: boolean;
 };
+const ids = steps.map((s) => s.id);
 export const initial: Progress = {
+  version: 2,
+  original: undefined,
+  revision: 0,
   page: "home",
+  queue: ids,
   index: 0,
   extra: false,
-  answers: {},
   hint: false,
+  answers: {},
+  review: false,
 };
 export function correct(value: string, answer: string) {
   return value.trim().toLowerCase() === answer.toLowerCase();
 }
 export function results(p: Progress) {
-  const done = steps.filter((_, i) => p.answers[i]);
+  const done = steps.filter((s) => p.answers[s.id]);
   const missed = done.filter(
-    ({ main }, i) => !correct(p.answers[i].value, main.answer),
+    (s) =>
+      !correct(p.answers[s.id].value, (p.review ? s.extra : s.main).answer),
   );
-  const helped = done.filter((s, i) => missed.includes(s) || p.answers[i].help);
+  const helped = done.filter((s) => missed.includes(s) || p.answers[s.id].help);
   return {
-    points: done.length,
-    badge: done.length === steps.length,
+    completed: done.length,
+    points: p.original ? ids.length : done.length,
     missed,
     helped,
     alone: done.filter((s) => !helped.includes(s)),
+    badge: !!p.original || done.length === ids.length,
+  };
+}
+export function restart(p: Progress, review: boolean): Progress {
+  return {
+    ...initial,
+    revision: p.revision,
+    original: p.original ?? p.answers,
+    review,
+    page: review ? "practice" : "intro",
+    queue: review ? results(p).missed.map((s) => s.id) : ids,
+  };
+}
+function record(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+function valid(a: unknown, t: Task): a is Attempt {
+  if (!record(a) || typeof a.help !== "boolean" || typeof a.value !== "string")
+    return false;
+  const v = a.value;
+  if (v === "") return true;
+  if (t.kind === "input") return !!v.trim();
+  if (t.kind === "choice") return t.options.includes(v);
+  return v.split(" ").sort().join(" ") === [...t.options].sort().join(" ");
+}
+function clean(raw: unknown, queue: string[], review: boolean, legacy = false) {
+  const answers: Answers = {};
+  if (!record(raw)) return answers;
+  steps.forEach((s, i) => {
+    if (!queue.includes(s.id)) return;
+    const key = legacy ? String(i) : s.id;
+    const a = raw[key],
+      extra = raw[key + "-extra"];
+    if (!valid(a, review ? s.extra : s.main)) return;
+    answers[s.id] = a;
+    if (!review && !correct(a.value, s.main.answer) && valid(extra, s.extra))
+      answers[s.extra.id] = extra;
+  });
+  return answers;
+}
+export function restore(json: string | null): Progress {
+  if (!json) return initial;
+  let r: unknown;
+  try {
+    r = JSON.parse(json);
+  } catch {
+    return initial;
+  }
+  if (!record(r) || !record(r.answers)) return initial;
+  const legacy = r.version === undefined || r.version === 1;
+  if (!legacy && r.version !== 2) return initial;
+  const history = clean(r.original, ids, false);
+  const original =
+    !legacy && ids.every((id) => history[id]) ? history : undefined;
+  const review = !!original && r.review === true;
+  const queue = review ? r.queue : ids;
+  if (
+    !Array.isArray(queue) ||
+    !queue.length ||
+    new Set(queue).size !== queue.length ||
+    !queue.every((id) => ids.includes(id))
+  )
+    return {
+      ...initial,
+      original,
+      page: original ? "finish" : "home",
+      answers: original ?? {},
+    };
+  const answers = clean(r.answers, queue, review, legacy);
+  const revision =
+    typeof r.revision === "number" &&
+    Number.isSafeInteger(r.revision) &&
+    r.revision >= 0
+      ? r.revision
+      : 0;
+  const base = { ...initial, answers, original, review, queue, revision };
+  const missing = queue.findIndex((id) => !answers[id]);
+  const cursor =
+    typeof r.index === "number" &&
+    Number.isInteger(r.index) &&
+    r.index >= 0 &&
+    r.index < queue.length
+      ? r.index
+      : -1;
+  if (!review && !Object.keys(answers).length && r.page !== "practice")
+    return { ...base, page: r.page === "intro" || original ? "intro" : "home" };
+  if (missing === -1 && (r.page !== "practice" || cursor !== queue.length - 1))
+    return { ...base, page: "finish", index: queue.length - 1 };
+  // Only an unanswered step or feedback on the preceding answer can be active.
+  const index =
+    missing === -1
+      ? queue.length - 1
+      : cursor === missing - 1 && cursor >= 0 && r.page === "practice"
+        ? cursor
+        : missing;
+  const id = queue[index],
+    s = steps.find((s) => s.id === id)!;
+  const a = answers[id];
+  const extra =
+    !!a &&
+    !review &&
+    !correct(a.value, s.main.answer) &&
+    r.extra === true &&
+    cursor === index;
+  const page =
+    r.page === "clock" && id === "time" && !a && !review ? "clock" : "practice";
+  return {
+    ...base,
+    index,
+    page,
+    extra,
+    hint: cursor === index && r.hint === true,
   };
 }
 export function days(date = new Date()) {

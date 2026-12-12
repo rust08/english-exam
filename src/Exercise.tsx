@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useLayoutEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import type { Task } from "./lesson.ts";
 export function Listen({ phrase }: { phrase: string }) {
@@ -50,7 +50,16 @@ export function Exercise({
 }) {
   const [words, set] = useState<string[]>([]);
   const [value, write] = useState("");
-  if (!task.options.length)
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const check = useRef<HTMLButtonElement>(null);
+  const target = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (target.current === null) return;
+    const button = buttons.current.get(target.current) ?? check.current;
+    button?.focus();
+    target.current = null;
+  }, [words]);
+  if (task.kind === "input")
     return (
       <form
         onSubmit={(e) => {
@@ -70,7 +79,7 @@ export function Exercise({
         </button>
       </form>
     );
-  if (task.answer.includes(" "))
+  if (task.kind === "order")
     return (
       <>
         <div className="row tray">
@@ -78,7 +87,11 @@ export function Exercise({
             ? words.map((w) => (
                 <button
                   key={w}
-                  onClick={() => set(words.filter((v) => v !== w))}
+                  aria-label={"Убрать " + w}
+                  onClick={() => {
+                    target.current = w;
+                    set(words.filter((v) => v !== w));
+                  }}
                 >
                   {w} ×
                 </button>
@@ -90,7 +103,21 @@ export function Exercise({
             <button
               key={w}
               disabled={words.includes(w)}
-              onClick={() => set([...words, w])}
+              ref={(el) => {
+                if (el) buttons.current.set(w, el);
+                else buttons.current.delete(w);
+              }}
+              aria-label={"Добавить " + w}
+              onClick={() => {
+                const selected = [...words, w];
+                const pos = task.options.indexOf(w) + 1;
+                target.current =
+                  [
+                    ...task.options.slice(pos),
+                    ...task.options.slice(0, pos),
+                  ].find((word) => !selected.includes(word)) ?? "";
+                set(selected);
+              }}
             >
               {w}
             </button>
@@ -99,6 +126,7 @@ export function Exercise({
         <p>Чтобы убрать слово, нажми на него ещё раз в верхней строке.</p>
         <button
           className="primary"
+          ref={check}
           disabled={words.length !== task.options.length}
           onClick={() => submit(words.join(" "))}
         >

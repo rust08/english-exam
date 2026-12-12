@@ -1,9 +1,12 @@
+import { regressions, allAssisted } from "./regressions.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 await mkdir("screens", { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
+  await regressions(browser);
+  await allAssisted(browser);
   for (const width of [360, 1366])
     for (const assisted of [false, true]) {
       const page = await browser.newPage({
@@ -39,10 +42,8 @@ try {
       async function click(name) {
         const b = page.getByRole("button", { name, exact: true });
         if (width === 360) await b.tap();
-        else {
-          await b.focus();
-          await b.press("Enter");
-        }
+        else await b.click();
+        await page.waitForTimeout(50);
         await check();
       }
       await see("Начать");
@@ -57,7 +58,11 @@ try {
         await click("is");
         await check("feedback");
         await click("Ещё один пример");
-        await click("am");
+        await page.reload();
+        await see("I ___ at home.");
+        await click("are");
+        await page.reload();
+        await see("Твой ответ — are");
       } else await click("am");
       await click("Дальше");
       if (assisted) await click("Подсказка");
@@ -65,10 +70,44 @@ try {
       await click("Дальше");
       await page.reload();
       await see("Мы студенты");
-      await click("students");
-      await click("students ×");
-      for (const w of ["We", "are", "students", "Проверить", "Дальше"])
-        await click(w);
+      if (width === 1366) {
+        async function key(k, label) {
+          await page.keyboard.press(k);
+          const active = await page.evaluate(
+            () =>
+              document.activeElement.getAttribute("aria-label") ||
+              document.activeElement.innerText,
+          );
+          assert.equal(active, label);
+        }
+        await key("Tab", "Добавить students");
+        await key("Enter", "Добавить We");
+        await key("Shift+Tab", "Убрать students");
+        await key("Space", "Добавить students");
+        await key("Tab", "Добавить We");
+        await key("Enter", "Добавить are");
+        await key("Space", "Добавить students");
+        await key("Enter", "Проверить");
+        await check("words");
+        await page.keyboard.press("Enter");
+        await see("Верно!");
+      } else {
+        for (const w of [
+          "Добавить students",
+          "Убрать students",
+          "Добавить We",
+          "Добавить are",
+          "Добавить students",
+        ])
+          await click(w);
+        await check("words");
+        await click("Проверить");
+      }
+      await click("Дальше");
+      await see("Половина восьмого");
+      await page.locator("summary").click();
+      await check("clock-intro");
+      await click("К заданию");
       await check("clock");
       await click("Послушать It’s half past seven.");
       await click("7:30");
@@ -80,13 +119,41 @@ try {
       await click("Проверить");
       await click("К итогам");
       for (let i = 0; i < 2; i++) {
-        await see("6 из 6 очков");
+        await see("За активность · 6 из 6 баллов");
         await see("Самостоятельно · " + (assisted ? 3 : 6));
         await see("Что повторить · " + (assisted ? 2 : 0));
         await check(assisted ? "review" : "success");
         if (!i) await page.reload();
       }
-      await click("На главную");
+      if (assisted) {
+        await click("Повторить ошибки");
+        await see("I ___ at home.");
+        await check("retry");
+        await click("am");
+        await click("Дальше");
+        await see("We meet ___ nine.");
+        await click("at");
+        await click("К итогам");
+        await see("Завершено заданий · 2 из 2");
+        await page.locator("summary").first().click();
+        await check("history");
+      }
+      assert.equal(await page.getByText("Повторить ошибки").count(), 0);
+      await click("Пройти урок ещё раз");
+      await click("К заданиям");
+      for (let i = 0; i < 6; i++) {
+        if (i === 3) await click("К заданию");
+        await click("Не знаю");
+        await click(i === 5 ? "К итогам" : "Дальше");
+      }
+      await page.reload();
+      await see("За активность · 6 из 6 баллов");
+      await see("Что повторить · 6");
+      const state = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("kamchatka.lesson1.v2")),
+      );
+      assert.equal(state.original.be.value, assisted ? "is" : "am");
+      await click("Вернуться на главную");
       await click("Итоги");
       assert.deepEqual(errors, []);
       console.log(width, assisted ? "с помощью" : "самостоятельно", "OK");

@@ -19,56 +19,35 @@ import "./style.css";
 import { Listen, Exercise } from "./Exercise.tsx";
 import art from "./cat.svg";
 import { intro, steps } from "./lesson.ts";
-import { initial, correct, days, results, type Progress } from "./progress.ts";
-
-const storage = "kamchatka.lesson1.v1";
-function load(): Progress {
-  try {
-    const p = JSON.parse(localStorage.getItem(storage) || "null");
-    if (
-      p &&
-      steps[p.index] &&
-      p.answers &&
-      ["home", "intro", "practice", "finish"].includes(p.page)
-    )
-      return p;
-  } catch {}
-  return initial;
-}
+import { correct, days, results, restart } from "./progress.ts";
+import { useProgress } from "./useProgress.ts";
 function App() {
-  const [p, set] = useState(load);
-  const [saved, save] = useState(true);
+  const { p, saved, change } = useProgress();
   const [home, show] = useState(false);
   const [left, count] = useState(() => days());
   const page = home ? "home" : p.page;
-  const { points, badge, missed, helped, alone } = results(p);
-  const step = steps[p.index];
-  const task = p.extra ? step.extra : step.main;
-  const id = String(p.index) + (p.extra ? "-extra" : "");
+  const { points, completed, missed, helped, alone } = results(p);
+  const step = steps.find((s) => s.id === p.queue[p.index])!;
+  const task = p.extra || p.review ? step.extra : step.main;
+  const id = step.id + (p.extra ? "-extra" : "");
   const attempt = p.answers[id];
   const ok = attempt && correct(attempt.value, task.answer);
-  function change(update: Partial<Progress>) {
-    set({ ...p, ...update });
-  }
+  const last = p.index === p.queue.length - 1;
   function submit(value: string) {
     change({ answers: { ...p.answers, [id]: { value, help: p.hint } } });
   }
   function next() {
     change({
-      page: badge ? "finish" : "practice",
-      index: badge ? p.index : p.index + 1,
+      page: last
+        ? "finish"
+        : !p.review && p.queue[p.index + 1] === "time"
+          ? "clock"
+          : "practice",
+      index: last ? p.index : p.index + 1,
       extra: false,
       hint: false,
     });
   }
-  useEffect(() => {
-    try {
-      localStorage.setItem(storage, JSON.stringify(p));
-      save(true);
-    } catch {
-      save(false);
-    }
-  }, [p]);
   useEffect(() => {
     const timer = setInterval(() => count(days()), 30000);
     return () => clearInterval(timer);
@@ -130,12 +109,20 @@ function App() {
               <h2>{intro.title}</h2>
               <img src={art} alt="" />
               <div className="meter">
-                <span>Выполнено шагов</span>
-                <strong>{points} из 6</strong>
+                <span>
+                  {p.review
+                    ? "Повторение"
+                    : p.original
+                      ? "Повторный урок"
+                      : "Выполнено шагов"}
+                </span>
+                <strong>
+                  {completed} из {p.queue.length}
+                </strong>
               </div>
               <div className="bars">
-                {steps.map((s, i) => (
-                  <div key={s.topic} className={i < points ? "filled" : ""} />
+                {p.queue.map((key) => (
+                  <div key={key} className={p.answers[key] ? "filled" : ""} />
                 ))}
               </div>
               <button
@@ -186,6 +173,35 @@ function App() {
                 ))}
                 <details>
                   <summary>Ещё проще</summary>
+                  <p>{intro.grammar}</p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Кто</th>
+                        <th>to be</th>
+                        <th>Пример</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {intro.pronouns.map(
+                        ([en, ru, verb, example, meaning]) => (
+                          <tr key={en}>
+                            <th scope="row">
+                              {en}
+                              <small>{ru}</small>
+                            </th>
+                            <td>{verb}</td>
+                            <td>
+                              <span lang="en">{example}</span>
+                              <small>{meaning}</small>
+                            </td>
+                          </tr>
+                        ),
+                      )}
+                    </tbody>
+                  </table>
+                  <h3>Когда нужны a и an?</h3>
+                  <p>{intro.articles}</p>
                   <div className="row">
                     {intro.comparison.map((c) => (
                       <span key={c}>{c}</span>
@@ -204,13 +220,69 @@ function App() {
                   К заданиям <ArrowRight />
                 </button>
               </>
+            ) : page === "clock" ? (
+              <>
+                <b>Перед шагом 4</b>
+                <h1 tabIndex={-1}>Половина восьмого</h1>
+                <div className="clock" role="img" aria-label="Часы 7:30">
+                  <div style={{ transform: "rotate(225deg)" }} />
+                </div>
+                {intro.clock.map((phrase) => (
+                  <Listen key={phrase} phrase={phrase} />
+                ))}
+                <p>{intro.time}</p>
+                <details>
+                  <summary>Когда нужен at?</summary>
+                  {intro.compareTime}
+                </details>
+                <button
+                  className="primary"
+                  onClick={() => change({ page: "practice" })}
+                >
+                  К заданию <ArrowRight />
+                </button>
+              </>
             ) : page === "finish" ? (
               <>
                 <b>
                   <Star /> Значок «Первый урок»
                 </b>
-                <h1 tabIndex={-1}>Урок пройден!</h1>
-                <strong>{points} из 6 очков</strong>
+                <h1 tabIndex={-1}>
+                  {p.review ? "Повторение завершено!" : "Урок пройден!"}
+                </h1>
+                <p>
+                  Завершено заданий · {completed} из {p.queue.length}
+                </p>
+                <strong>За активность · {points} из 6 баллов</strong>
+                <small>
+                  {p.original
+                    ? "Баллы и значок уже получены за первый урок."
+                    : "Баллы даются за выполнение, даже с подсказкой."}
+                </small>
+                <p>
+                  {alone.length === completed
+                    ? "Все задания получились самостоятельно!"
+                    : alone.length
+                      ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
+                      : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
+                </p>
+                {p.original && (
+                  <details>
+                    <summary>Первое прохождение</summary>
+                    {steps.map((s) => (
+                      <p key={s.id}>
+                        {s.topic} — {p.original![s.id].value || "Не знаю"}{" "}
+                        <small>
+                          {!correct(p.original![s.id].value, s.main.answer)
+                            ? "На повторение"
+                            : p.original![s.id].help
+                              ? "С подсказкой"
+                              : "Самостоятельно"}
+                        </small>
+                      </p>
+                    ))}
+                  </details>
+                )}
                 {[alone, helped, missed].map((list, i) => (
                   <div key={i}>
                     <h3>
@@ -220,13 +292,27 @@ function App() {
                     {list.map((s) => (
                       <details key={s.topic}>
                         <summary>{s.topic}</summary>
-                        {s.main.why}
+                        {(p.review ? s.extra : s.main).why}
                       </details>
                     ))}
                   </div>
                 ))}
-                <button className="primary" onClick={() => show(true)}>
-                  На главную
+                {missed.length > 0 && (
+                  <button
+                    className="primary"
+                    onClick={() => change(restart(p, true))}
+                  >
+                    Повторить ошибки
+                  </button>
+                )}
+                <button
+                  className="again"
+                  onClick={() => change(restart(p, false))}
+                >
+                  Пройти урок ещё раз
+                </button>
+                <button className="again" onClick={() => show(true)}>
+                  Вернуться на главную
                 </button>
               </>
             ) : (
@@ -234,14 +320,17 @@ function App() {
                 <b>
                   {p.extra
                     ? "Ещё один пример"
-                    : "Шаг " + (p.index + 1) + " из 6"}
+                    : (p.review ? "Повторение · " : "Шаг ") +
+                      (p.index + 1) +
+                      " из " +
+                      p.queue.length}
                 </b>
                 <p>
                   {task.time
                     ? "Послушай и выбери время"
-                    : !task.options.length
+                    : task.kind === "input"
                       ? "Введи только глагол"
-                      : task.answer.includes(" ")
+                      : task.kind === "order"
                         ? "Собери фразу по-английски"
                         : "Выбери пропущенное слово"}
                 </p>
@@ -296,9 +385,20 @@ function App() {
                         <p>Твой ответ — {attempt.value}</p>
                       )}
                       <p>
-                        Правильный ответ — <strong>{task.answer}</strong>
+                        Правильный ответ —{" "}
+                        <strong lang="en">
+                          {task.time
+                            ? task.audio
+                            : task.kind === "order"
+                              ? task.answer + "."
+                              : task.prompt.replace("___", task.answer)}
+                        </strong>
                       </p>
-                      {task.why}
+                      {!ok && task.kind === "choice" && attempt.value && (
+                        <p>{task.errors[attempt.value]}</p>
+                      )}
+                      {(ok || task.kind !== "choice" || !attempt.value) &&
+                        task.why}
                       {task.repeat && (
                         <>
                           <p>Повтори вслух. Можно сказать ещё короче.</p>
@@ -307,10 +407,13 @@ function App() {
                       )}
                       <details>
                         <summary>Подробнее</summary>
+                        {!ok && task.kind === "choice" && attempt.value && (
+                          <p>{task.why}</p>
+                        )}
                         {step.hint}
                       </details>
                     </div>
-                    {!ok && !p.extra && (
+                    {!ok && !p.extra && !p.review && (
                       <button
                         onClick={() => change({ extra: true, hint: false })}
                       >
@@ -318,7 +421,7 @@ function App() {
                       </button>
                     )}
                     <button className="primary" onClick={next}>
-                      {badge ? "К итогам" : "Дальше"} <ArrowRight />
+                      {last ? "К итогам" : "Дальше"} <ArrowRight />
                     </button>
                   </>
                 )}
