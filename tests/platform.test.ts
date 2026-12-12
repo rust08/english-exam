@@ -89,3 +89,96 @@ test("Старые попытки и дополнительные примеры
     [],
   );
 });
+
+import {
+  lessonAwards,
+  lessonStats,
+  moduleStatus,
+  totals,
+} from "../src/summary.ts";
+import { inputProps, type Task } from "../src/lesson.ts";
+import { makeEngine } from "../src/progress.ts";
+const second = {
+  ...lessons[0],
+  id: "fixture",
+  storage: "test-only",
+  steps: steps.slice(0, 2),
+};
+function session(p: Progress, lesson = lessons[0]) {
+  const engine = makeEngine(lesson.steps);
+  return {
+    p,
+    lesson,
+    engine,
+    result: engine.results(p),
+    pending: engine.pending(p),
+    saved: true,
+    change: async () => {},
+  };
+}
+test("Два урока, независимые результаты и общие значки", () => {
+  const first = session(finished);
+  const engine = makeEngine(second.steps);
+  const p = structuredClone(engine.initial);
+  p.answers.be = { value: "am", help: false };
+  const partial = session(p, second);
+  assert.deepEqual(totals([first, partial]), {
+    points: 7,
+    completed: 1,
+    review: 0,
+  });
+  p.answers.article = { value: "a", help: false };
+  const done = session(engine.restore(JSON.stringify(p)), second);
+  assert.deepEqual(totals([first, done]), {
+    points: 8,
+    completed: 2,
+    review: 0,
+  });
+  assert.deepEqual([...lessonAwards([first, done])], ["first", "solo"]);
+  assert.equal(lessonStats(done).total, 2);
+  assert.equal(lessonStats(first).total, 6);
+});
+test("Подписи ввода задаются данными", () => {
+  const t: Task = { kind: "input", answer: "a", why: "", prompt: "" };
+  assert.equal(inputProps(t).placeholder, "Ответ");
+  for (const label of ["Артикль", "Предлог", "Слово", "Предложение", "Перевод"])
+    assert.deepEqual(
+      inputProps({ ...t, label, placeholder: "Введите текст" }),
+      { "aria-label": label, placeholder: "Введите текст" },
+    );
+});
+test("Пять статусов публикации", () => {
+  assert.equal(moduleStatus(false, 0, 0, false), "В подготовке");
+  assert.equal(moduleStatus(true, 2, 0, false), "Доступно");
+  assert.equal(moduleStatus(true, 2, 1, true), "В процессе");
+  assert.equal(moduleStatus(false, 1, 1, true), "Доступные уроки пройдены");
+  assert.equal(moduleStatus(true, 2, 2, true), "Завершено");
+});
+for (const n of [1, 2])
+  test("Основной прогресс после повторения " + n + " тем", () => {
+    const p = structuredClone(finished);
+    for (const s of steps.slice(0, n)) p.answers[s.id].value = "";
+    const r = restart(p, true);
+    for (const s of steps.slice(0, n))
+      r.answers[s.id] = { value: s.extra.answer, help: false };
+    r.page = "finish";
+    const stats = lessonStats(session(r));
+    assert.equal(stats.main, 6);
+    assert.equal(stats.practice?.done, n);
+    const full = restart(r, false);
+    assert.equal(lessonStats(session(full)).main, 6);
+    full.page = "practice";
+    full.answers.be = { value: "", help: false };
+    const resumed = restore(JSON.stringify(full));
+    assert.deepEqual(resumed.original, p.answers);
+    assert.deepEqual(earned(resumed), ["retry"]);
+    assert.equal(lessonStats(session(resumed)).practice?.done, 1);
+  });
+test("Повреждённый earned на первом прохождении не выдаёт награды", () => {
+  for (const value of [null, "solo", ["solo", "retry", "bad", "solo"]]) {
+    const p = structuredClone(finished);
+    for (const a of Object.values(p.answers)) a.value = "";
+    const restored = restore(JSON.stringify({ ...p, earned: value }));
+    assert.deepEqual([...lessonAwards([session(restored)])], ["first"]);
+  }
+});

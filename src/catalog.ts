@@ -41,8 +41,16 @@ function unit(
   description: string,
   pages: string,
   lessonIds: string[] = [],
+  contentComplete: boolean = false,
 ) {
-  return { id, title, description, source: "Пособие · с. " + pages, lessonIds };
+  return {
+    id,
+    contentComplete,
+    title,
+    description,
+    source: "Пособие · с. " + pages,
+    lessonIds,
+  };
 }
 export const course = [
   unit(

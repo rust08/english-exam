@@ -125,7 +125,8 @@ try {
   assert.equal(await page.locator("select").inputValue(), "James");
   assert.ok(await page.locator("[type=checkbox]").isChecked());
   await open(page, "/");
-  await btn(page, "Начать").click();
+  await link(page, "Курс").click();
+  await page.locator(".modules a").first().click();
   await voices();
   await btn(page, "Послушать I am a student.").click();
   assert.deepEqual(await page.evaluate(() => window.sample), ["James", 0.84]);
@@ -149,6 +150,10 @@ try {
   await btn(page, "В закладках").waitFor();
   await btn(page, "Переписано · убрать отметку").click();
   await link(page, "Вернуться к уроку").click();
+  await seen(page, "She is ___ student.");
+  await page.goBack();
+  await seen(page, "Карта курса");
+  await page.goForward();
   await seen(page, "She is ___ student.");
   await link(page, "Сегодня").click();
   await link(page, "Прогресс").click();
@@ -194,6 +199,11 @@ try {
   await btn(page, "Вернуться на главную").click();
   await link(page, "Повторение").click();
   await seen(page, "Тем для повторения · 0");
+  await link(page, "Курс").click();
+  await seen(page, "Завершено · 6 из 6 шагов");
+  await seen(page, "Последнее повторение · 1 из 1");
+  if (!useWebkit)
+    await snapshot(page, "screens/platform/course-after-review.png");
   await link(page, "Прогресс").click();
   await page.reload();
   await seen(page, "Мои значки · 3");

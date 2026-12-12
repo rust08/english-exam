@@ -104,7 +104,9 @@ function App() {
               <Route
                 key={s.lesson.id}
                 path={"/lesson/" + s.lesson.id}
-                element={<Player key={s.lesson.id} session={s} />}
+                element={
+                  <Player sessions={sessions} key={s.lesson.id} session={s} />
+                }
               />
             ))}
             <Route path="/notes" element={<Notes />} />

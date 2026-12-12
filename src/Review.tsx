@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { RefreshCw, CheckCircle2 } from "lucide-react";
 import type { Session } from "./useProgress";
-import { totals } from "./ProgressPage";
+import { totals } from "./summary";
 export function Review({ sessions }: { sessions: Session[] }) {
   const navigate = useNavigate();
   const count = totals(sessions).review;

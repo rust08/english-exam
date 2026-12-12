@@ -13,6 +13,7 @@ export type Progress = {
   original?: Answers;
   review: boolean;
   pending?: string[];
+  priorAwards?: ("solo" | "retry")[];
   earned?: ("solo" | "retry")[];
 };
 export function correct(value: string, answer: string) {
@@ -58,7 +59,7 @@ export function makeEngine(steps: typeof firstSteps) {
     );
   }
   function earned(p: Progress) {
-    const badges = new Set(p.earned);
+    const badges = new Set(p.original ? p.priorAwards : []);
     const r = results(p);
     if (!r.badge) return [];
     if (
@@ -88,6 +89,7 @@ export function makeEngine(steps: typeof firstSteps) {
       page: review ? "practice" : "intro",
       queue: review ? pending(p).map((s) => s.id) : ids,
       pending: pending(p).map((s) => s.id),
+      priorAwards: earned(p),
       earned: earned(p),
     };
   }
@@ -150,16 +152,28 @@ export function makeEngine(steps: typeof firstSteps) {
     // A retry can be valid even if the original answers are unreadable.
     const review = !legacy && r.review === true;
     const queue = review ? r.queue : ids;
-    const savedAwards = Array.isArray(r.earned)
-      ? r.earned.filter((a) => a === "solo" || a === "retry")
-      : undefined;
+    // Older v2 retries stored only the cumulative list. Never trust it on a first run.
+    const historyAwards =
+      r.priorAwards === undefined ? r.earned : r.priorAwards;
+    const savedAwards =
+      original && Array.isArray(historyAwards)
+        ? [
+            ...new Set(
+              historyAwards.filter(
+                (id): id is "solo" | "retry" => id === "solo" || id === "retry",
+              ),
+            ),
+          ]
+        : undefined;
     const fallback: Progress = original
       ? {
           ...initial,
           revision,
           original,
           answers: original,
-          ...(savedAwards ? { earned: savedAwards } : {}),
+          ...(savedAwards
+            ? { priorAwards: savedAwards, earned: savedAwards }
+            : {}),
           page: "finish",
           index: ids.length - 1,
         }
@@ -189,11 +203,10 @@ export function makeEngine(steps: typeof firstSteps) {
     };
     if (original && Array.isArray(r.pending))
       base.pending = r.pending.filter((id) => ids.includes(id));
-    if (
-      savedAwards &&
-      (original || (!review && ids.every((id) => answers[id])))
-    )
+    if (savedAwards) {
+      base.priorAwards = savedAwards;
       base.earned = savedAwards;
+    }
     const missing = queue.findIndex((id) => !answers[id]);
     const cursor =
       typeof r.index === "number" &&

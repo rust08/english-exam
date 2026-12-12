@@ -1,3 +1,4 @@
+import { moduleStatus, lessonStats } from "./summary";
 import { Link } from "react-router-dom";
 import { ChevronRight, BookOpen } from "lucide-react";
 import type { Session } from "./useProgress";
@@ -19,11 +20,12 @@ export function Course({ sessions }: { sessions: Session[] }) {
               <div className="between">
                 <i>{String(i + 1).padStart(2, "0")}</i>
                 <b>
-                  {!available.length
-                    ? "В подготовке"
-                    : active
-                      ? "В процессе"
-                      : "Доступно"}
+                  {moduleStatus(
+                    m.contentComplete,
+                    available.length,
+                    completed,
+                    active,
+                  )}
                 </b>
               </div>
               <h3 lang="en">{m.title}</h3>
@@ -33,29 +35,40 @@ export function Course({ sessions }: { sessions: Session[] }) {
                 <>
                   <small>
                     Завершено уроков из доступных · {completed} из{" "}
-                    {available.length}. Модуль будет дополнен.
+                    {available.length}.
+                    {!m.contentComplete && " Модуль будет дополнен."}
                   </small>
-                  {available.map(({ lesson, p, result }) => (
-                    <Link
-                      key={lesson.id}
-                      className="task"
-                      to={"/lesson/" + lesson.id}
-                    >
-                      <BookOpen />
-                      <div>
-                        {lesson.intro.title}
-                        <small>
-                          {p.page === "finish"
-                            ? "Завершено"
-                            : p.page === "home"
-                              ? "Доступно"
-                              : "В процессе"}{" "}
-                          · {result.completed} из {p.queue.length} шагов
-                        </small>
-                      </div>
-                      <ChevronRight />
-                    </Link>
-                  ))}
+                  {available.map((session) => {
+                    const { lesson, p, result } = session;
+                    const { main, total, practice } = lessonStats(session);
+                    return (
+                      <Link
+                        key={lesson.id}
+                        className="task"
+                        to={"/lesson/" + lesson.id}
+                      >
+                        <BookOpen />
+                        <div>
+                          {lesson.intro.title}
+                          <small>
+                            {result.badge
+                              ? "Завершено"
+                              : p.page === "home"
+                                ? "Доступно"
+                                : "В процессе"}{" "}
+                            · {main} из {total} шагов
+                          </small>
+                          {practice && (
+                            <small>
+                              {practice.label} · {practice.done} из{" "}
+                              {practice.total}
+                            </small>
+                          )}
+                        </div>
+                        <ChevronRight />
+                      </Link>
+                    );
+                  })}
                 </>
               )}
             </section>

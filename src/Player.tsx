@@ -1,11 +1,23 @@
-import { useEffect } from "react";
+import { lessonAwards } from "./summary";
+import { awards, type AwardId } from "./achievements";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Lightbulb, Star, NotebookPen } from "lucide-react";
 import { correct } from "./progress";
 import { Exercise } from "./Exercise";
 import { Listen } from "./Audio";
 import type { Session } from "./useProgress";
-export function Player({ session }: { session: Session }) {
+export function Player({
+  session,
+  sessions,
+}: {
+  session: Session;
+  sessions: Session[];
+}) {
+  const [fresh, setFresh] = useState<AwardId[]>([]);
+  const other = lessonAwards(sessions.filter((s) => s !== session));
+  const own = lessonAwards([session]);
+
   const navigate = useNavigate();
   const {
     p,
@@ -28,6 +40,15 @@ export function Player({ session }: { session: Session }) {
     change({ answers: { ...p.answers, [id]: { value, help: p.hint } } });
   }
   function next() {
+    if (last) {
+      const previous = new Set([...other, ...(p.priorAwards ?? [])]);
+      if (p.original) previous.add("first");
+      const nextAwards = session.engine.earned({ ...p, page: "finish" });
+      setFresh(
+        [...new Set([...own, ...nextAwards])].filter((k) => !previous.has(k)),
+      );
+    }
+
     change({
       page: last
         ? "finish"
@@ -149,11 +170,16 @@ export function Player({ session }: { session: Session }) {
           </>
         ) : page === "finish" ? (
           <>
-            {badge && (
-              <b>
-                <Star /> Значок «Первый урок»
-              </b>
-            )}
+            {badge &&
+              [...own]
+                .filter((k) => !other.has(k))
+                .map((k) => (
+                  <b key={k}>
+                    <Star />
+                    {fresh.includes(k) ? "Новый значок" : "Значок"} «
+                    {awards[k][0]}»
+                  </b>
+                ))}
             <h1 tabIndex={-1}>
               {p.review ? "Повторение завершено!" : "Урок пройден!"}
             </h1>
@@ -167,7 +193,7 @@ export function Player({ session }: { session: Session }) {
               {!badge
                 ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
                 : p.original
-                  ? "Баллы и значок уже получены за первый урок."
+                  ? "Баллы за этот урок уже учтены."
                   : "Баллы даются за выполнение, даже с подсказкой."}
             </small>
             <p>

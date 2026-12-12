@@ -1,6 +1,6 @@
 import { useRef, useLayoutEffect, useState } from "react";
 
-import type { Task } from "./lesson.ts";
+import { inputProps, type Task } from "./lesson.ts";
 export function Exercise({
   draftId,
   task,
@@ -60,8 +60,7 @@ export function Exercise({
         }}
       >
         <input
-          aria-label="Глагол"
-          placeholder="Глагол"
+          {...inputProps(task)}
           autoComplete="off"
           value={value}
           onChange={(e) => write(e.target.value)}

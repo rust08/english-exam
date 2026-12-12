@@ -1,4 +1,4 @@
-import { Link, useParams, useLocation } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
 import {
   Bookmark,
@@ -41,6 +41,7 @@ export function Note() {
   const { prefs, update } = usePrefs();
   const [copy, set] = useState(false);
   const { state } = useLocation();
+  const navigate = useNavigate();
   if (!note) return <Link to="/notes">К доступным конспектам</Link>;
   const source = lessons.find(
     (l) => l.id === state?.lessonId && l.note === note.id,
@@ -53,7 +54,21 @@ export function Note() {
         <Link
           className="back"
           to={source ? "/lesson/" + source.id : "/notes"}
-          replace={!!source}
+          replace
+          onClick={(e) => {
+            if (
+              source &&
+              window.history.state?.idx > 0 &&
+              !e.metaKey &&
+              !e.ctrlKey &&
+              !e.shiftKey &&
+              !e.altKey &&
+              e.button === 0
+            ) {
+              e.preventDefault();
+              navigate(-1);
+            }
+          }}
         >
           <ArrowLeft />
           {source ? "Вернуться к уроку" : "Все конспекты"}

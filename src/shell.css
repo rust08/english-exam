@@ -326,7 +326,7 @@ dd {
     min-width: 0;
     padding: 9px 0;
     gap: 4px;
-    font-size: clamp(10px, 2.98vw, 13px);
+    font-size: clamp(11px, 3.15vw, 13px);
   }
   html {
     scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
@@ -414,7 +414,8 @@ dd {
     padding: 16px 12px;
   }
   nav a {
-    font-size: 9.5px;
+    font-size: 10.5px;
+    letter-spacing: -0.025em;
   }
 }
 @media print {

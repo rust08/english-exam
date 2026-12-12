@@ -1,3 +1,4 @@
+import { totals, lessonAwards } from "./summary";
 import { Star, NotebookPen, Medal, RefreshCw } from "lucide-react";
 import { awards, type AwardId } from "./achievements";
 import { usePrefs } from "./preferences";
@@ -11,11 +12,7 @@ export function Badges({
   compact?: boolean;
 }) {
   const { prefs } = usePrefs();
-  const won = new Set<AwardId>();
-  for (const { p, result, engine } of sessions) {
-    if (result.badge) won.add("first");
-    for (const award of engine.earned(p)) won.add(award);
-  }
+  const won = lessonAwards(sessions);
   if (notes.some((n) => prefs[`read.${n.id}`])) won.add("notes");
   const icons = {
     first: Star,
@@ -47,16 +44,6 @@ export function Badges({
           })}
       </div>
     </>
-  );
-}
-export function totals(sessions: Session[]) {
-  return sessions.reduce(
-    (sum, { result, pending }) => ({
-      points: sum.points + result.points,
-      completed: sum.completed + Number(result.badge),
-      review: sum.review + pending.length,
-    }),
-    { points: 0, completed: 0, review: 0 },
   );
 }
 export function Progress({ sessions }: { sessions: Session[] }) {

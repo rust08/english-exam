@@ -14,7 +14,8 @@ import {
 import { notes } from "./notes";
 import art from "./cat.svg";
 import { days } from "./progress";
-import { Badges, totals } from "./ProgressPage";
+import { totals } from "./summary";
+import { Badges } from "./ProgressPage";
 import { usePrefs } from "./preferences";
 import type { Session } from "./useProgress";
 export function Today({ sessions }: { sessions: Session[] }) {
@@ -103,7 +104,13 @@ export function Today({ sessions }: { sessions: Session[] }) {
         ) : (
           <>
             <div className="meter">
-              <span>Выполнено шагов</span>
+              <span>
+                {p.review
+                  ? "Повторение"
+                  : p.original
+                    ? "Новая попытка"
+                    : "Выполнено шагов"}
+              </span>
               <strong>
                 {result.completed} из {p.queue.length}
               </strong>

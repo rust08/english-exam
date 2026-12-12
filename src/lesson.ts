@@ -54,7 +54,7 @@ export type Task = {
 } & (
   | { kind: "choice"; options: string[]; errors: Record<string, string> }
   | { kind: "order"; options: string[] }
-  | { kind: "input" }
+  | { kind: "input"; label?: string; placeholder?: string }
 );
 const verbs = ["am", "is", "are"],
   articles = ["a", "an", "без артикля"],
@@ -222,6 +222,8 @@ export const steps = [
     {
       prompt: "It ___ seven thirty.",
       kind: "input",
+      label: "Глагол",
+      placeholder: "Глагол",
       instruction: "Введи только глагол",
       answer: "is",
       why: "С it используем is. It is seven thirty — сейчас 7:30.",
@@ -229,9 +231,18 @@ export const steps = [
     {
       prompt: "It ___ ten o’clock.",
       kind: "input",
+      label: "Глагол",
+      placeholder: "Глагол",
       instruction: "Введи только глагол",
       answer: "is",
       why: "Час изменился, но с it по-прежнему нужен is. Сейчас десять.",
     },
   ),
 ];
+
+export function inputProps(task: Extract<Task, { kind: "input" }>) {
+  return {
+    "aria-label": task.label ?? "Ответ",
+    placeholder: task.placeholder ?? task.label ?? "Ответ",
+  };
+}
