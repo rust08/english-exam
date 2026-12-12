@@ -469,3 +469,21 @@ dd {
     padding: 4px;
   }
 }
+.block {
+  margin-bottom: 16px;
+  background: #fff0e8;
+  padding: 14px;
+  border-radius: 15px;
+  font-weight: 750;
+}
+.player form input {
+  flex-basis: 100%;
+  font-size: 17px;
+  scroll-margin-block: 90px;
+}
+.player form button {
+  width: 100%;
+}
+.player .feedback b {
+  margin-bottom: 8px;
+}

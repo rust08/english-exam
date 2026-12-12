@@ -23,10 +23,23 @@ function receipt(id: "solo" | "retry") {
 export function confirmAwards(p: Progress) {
   return { ...p, awardLog: p.earned?.map(receipt) ?? [] };
 }
-export function correct(value: string, answer: string) {
-  return value.trim().toLowerCase() === answer.toLowerCase();
+function normalize(v: string) {
+  return v
+    .trim()
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/ *\.$/, "");
 }
-export function makeEngine(steps: typeof firstSteps) {
+export function correct(value: string, answer: string | Task) {
+  if (typeof answer === "string")
+    return value.trim().toLowerCase() === answer.toLowerCase();
+  if (answer.kind !== "input") return correct(value, answer.answer);
+  return [answer.answer, ...(answer.alternatives ?? [])].some(
+    (a) => normalize(a) === normalize(value),
+  );
+}
+export function makeEngine(steps: import("./types.ts").Step[]) {
   const ids = steps.map((s) => s.id);
   const initial: Progress = {
     version: 2,
@@ -43,8 +56,7 @@ export function makeEngine(steps: typeof firstSteps) {
   function results(p: Progress) {
     const done = steps.filter((s) => p.answers[s.id]);
     const missed = done.filter(
-      (s) =>
-        !correct(p.answers[s.id].value, (p.review ? s.extra : s.main).answer),
+      (s) => !correct(p.answers[s.id].value, p.review ? s.extra : s.main),
     );
     const helped = done.filter(
       (s) => missed.includes(s) || p.answers[s.id].help,
@@ -132,7 +144,7 @@ export function makeEngine(steps: typeof firstSteps) {
         extra = raw[key + "-extra"];
       if (!valid(a, review ? s.extra : s.main)) return;
       answers[s.id] = a;
-      if (!review && !correct(a.value, s.main.answer) && valid(extra, s.extra))
+      if (!review && !correct(a.value, s.main) && valid(extra, s.extra))
         answers[s.extra.id] = extra;
     });
     return answers;
@@ -255,7 +267,7 @@ export function makeEngine(steps: typeof firstSteps) {
     const extra =
       !!a &&
       !review &&
-      !correct(a.value, s.main.answer) &&
+      !correct(a.value, s.main) &&
       r.extra === true &&
       cursor === index;
     const page =

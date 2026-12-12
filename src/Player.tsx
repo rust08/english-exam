@@ -1,3 +1,4 @@
+import { explain } from "./feedback";
 import { lessonAwards } from "./summary";
 import { awards, type AwardId } from "./achievements";
 import { useEffect, useState } from "react";
@@ -32,9 +33,12 @@ export function Player({
   const { points, completed, badge, missed, helped, alone } = results(p);
   const step = steps.find((s) => s.id === p.queue[p.index])!;
   const task = p.extra || p.review ? step.extra : step.main;
+  const otherAnswers = (task.alternatives ?? []).filter(
+    (a) => !task.alternatives?.includes(a + "?") && a + "?" !== task.answer,
+  );
   const id = step.id + (p.extra ? "-extra" : "");
   const attempt = p.answers[id];
-  const ok = attempt && correct(attempt.value, task.answer);
+  const ok = attempt && correct(attempt.value, task);
   const last = p.index === p.queue.length - 1;
   function submit(value: string) {
     change({ answers: { ...p.answers, [id]: { value, help: p.hint } } });
@@ -210,7 +214,7 @@ export function Player({
                   <p key={s.id}>
                     {s.topic} — {p.original![s.id].value || "Не знаю"}{" "}
                     <small>
-                      {!correct(p.original![s.id].value, s.main.answer)
+                      {!correct(p.original![s.id].value, s.main)
                         ? "На повторение"
                         : p.original![s.id].help
                           ? "С подсказкой"
@@ -251,6 +255,14 @@ export function Player({
           </>
         ) : (
           <>
+            {step.level && session.lesson.blocks && (
+              <div className="block">
+                <small>
+                  Блок {step.level} из {session.lesson.blocks.length}
+                </small>
+                {session.lesson.blocks[step.level - 1]}
+              </div>
+            )}
             <b>
               {p.extra
                 ? "Ещё один пример"
@@ -327,14 +339,24 @@ export function Player({
                       {task.time
                         ? task.audio
                         : task.kind === "order"
-                          ? task.answer + "."
-                          : task.prompt.replace("___", task.answer)}
+                          ? task.answer + (task.answer.endsWith("?") ? "" : ".")
+                          : task.prompt.includes("___")
+                            ? task.prompt.replace("___", task.answer)
+                            : task.answer}
                     </strong>
                   </p>
                   {!ok && task.kind === "choice" && attempt.value && (
                     <p>{task.errors[attempt.value]}</p>
                   )}
-                  {(ok || task.kind !== "choice" || !attempt.value) && task.why}
+                  {!ok &&
+                    explain(task, attempt.value).map((m) => <p key={m}>{m}</p>)}
+                  {(ok ||
+                    task.kind !== "choice" ||
+                    !attempt.value ||
+                    step.level) &&
+                    task.why}
+                  {task.translation && <p>{task.translation}</p>}
+                  {task.clockTarget && <Listen phrase={task.answer} />}
                   {task.repeat && (
                     <>
                       <p>Повтори вслух. Можно сказать ещё короче.</p>
@@ -343,6 +365,9 @@ export function Player({
                   )}
                   <details>
                     <summary>Подробнее</summary>
+                    {otherAnswers.length ? (
+                      <p>Также можно сказать — {otherAnswers.join(" / ")}</p>
+                    ) : null}
                     {!ok && task.kind === "choice" && attempt.value && (
                       <p>{task.why}</p>
                     )}

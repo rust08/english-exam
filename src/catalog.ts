@@ -1,25 +1,9 @@
 import { intro, steps } from "./lesson.ts";
 import { makeEngine } from "./progress.ts";
 
-export interface Lesson {
-  id: string;
-  storage: string;
-  legacy?: string;
-  note: string;
-  minutes: number;
-  intro: Pick<
-    typeof intro,
-    | "title"
-    | "source"
-    | "heading"
-    | "phrase"
-    | "translation"
-    | "parts"
-    | "grammar"
-  > &
-    Partial<typeof intro>;
-  steps: typeof steps;
-}
+import type { Lesson } from "./types.ts";
+export type { Lesson } from "./types.ts";
+import { practice } from "./practice.ts";
 export const lessons: Lesson[] = [
   {
     id: "lesson-01",
@@ -30,6 +14,7 @@ export const lessons: Lesson[] = [
     intro,
     steps,
   },
+  practice,
 ];
 export const engines = Object.fromEntries(
   lessons.map((l) => [l.id, makeEngine(l.steps)]),
@@ -58,7 +43,7 @@ export const course = [
     "The Verb To Be",
     "Представиться, рассказать о себе и задать собеседнику вопрос.",
     "1–7",
-    ["lesson-01"],
+    ["lesson-01", "lesson-02"],
   ),
   unit(
     "there",

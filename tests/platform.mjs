@@ -1,3 +1,4 @@
+import { practiceTest } from "./practice.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
@@ -51,6 +52,7 @@ async function layout(page, name, width) {
     await snapshot(page, "screens/platform/" + width + "-" + name + ".png");
 }
 try {
+  await practiceTest(browser, url, useWebkit);
   await mkdir("screens/platform", { recursive: true });
   for (const width of [320, 360, 390, 430, 768, 1366, 1920]) {
     const page = await browser.newPage({
@@ -220,15 +222,11 @@ try {
   await link(page, "Прогресс").click();
   await page.reload();
   await seen(page, "Мои значки · 3");
-  await page.locator("summary").click();
-  assert.deepEqual(await page.locator("dd").allTextContents(), [
-    "1",
-    "1",
-    "0",
-    "6",
-    "5",
-    "1",
-  ]);
+  await page.locator("summary").first().click();
+  assert.deepEqual(
+    await page.locator("section.paper").first().locator("dd").allTextContents(),
+    ["1", "1", "0", "6", "5", "1"],
+  );
   assert.deepEqual(await page.locator(".stats strong").allTextContents(), [
     "1",
     "6",
