@@ -66,9 +66,9 @@ export function makeEngine(steps: typeof firstSteps) {
     );
   }
   function earned(p: Progress) {
-    const badges = new Set(p.original ? p.priorAwards : []);
+    const badges = new Set(p.priorAwards);
     const r = results(p);
-    if (!r.badge) return [];
+    if (!r.badge) return [...badges];
     if (
       (!p.review && r.alone.length === ids.length) ||
       (p.original &&
@@ -166,17 +166,17 @@ export function makeEngine(steps: typeof firstSteps) {
       new Set(queue).size === queue.length &&
       queue.every((id) => ids.includes(id));
     const answers = validQueue ? clean(r.answers, queue, review, legacy) : {};
-    // A receipt includes the award twice so one damaged ID cannot become another.
+    // One damaged field cannot grant an award or erase a previously confirmed one.
     const known = ["solo", "retry"] as const;
-    const savedAwards = original
+    const savedAwards = !legacy
       ? known.filter((id) => {
           const listed = Array.isArray(r.earned) && r.earned.includes(id);
           const prior =
             Array.isArray(r.priorAwards) && r.priorAwards.includes(id);
-          if (Array.isArray(r.awardLog) && r.awardLog.includes(receipt(id)))
-            return true;
-          if (listed && prior) return true;
-          if (r.awardLog !== undefined || !listed) return false;
+          const logged =
+            Array.isArray(r.awardLog) && r.awardLog.includes(receipt(id));
+          if ([listed, prior, logged].filter(Boolean).length >= 2) return true;
+          if (!original || r.awardLog !== undefined || !listed) return false;
           // Pre-receipt v2: old cumulative lists or a just-finished attempt.
           const lostAttempt = validQueue && queue.some((id) => !answers[id]);
           return (
@@ -187,23 +187,21 @@ export function makeEngine(steps: typeof firstSteps) {
           );
         })
       : undefined;
-    const fallback: Progress = original
+    const confirmed = savedAwards?.length
       ? {
-          ...initial,
-          revision,
-          original,
-          answers: original,
-          ...(savedAwards
-            ? {
-                awardLog: savedAwards.map(receipt),
-                priorAwards: savedAwards,
-                earned: savedAwards,
-              }
-            : {}),
-          page: "finish",
-          index: ids.length - 1,
+          awardLog: savedAwards.map(receipt),
+          priorAwards: savedAwards,
+          earned: savedAwards,
         }
-      : { ...initial, revision };
+      : {};
+    const fallback: Progress = { ...initial, revision, ...confirmed };
+    if (original)
+      Object.assign(fallback, {
+        original,
+        answers: original,
+        page: "finish",
+        index: ids.length - 1,
+      });
     if (!record(r.answers) || !validQueue) return fallback;
     // An empty object is expected at the start of a new attempt.
     if (
@@ -221,7 +219,7 @@ export function makeEngine(steps: typeof firstSteps) {
     };
     if (original && Array.isArray(r.pending))
       base.pending = r.pending.filter((id) => ids.includes(id));
-    if (savedAwards) {
+    if (savedAwards?.length) {
       base.awardLog = savedAwards.map(receipt);
       base.priorAwards = savedAwards;
       base.earned = savedAwards;

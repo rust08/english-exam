@@ -242,3 +242,66 @@ test("Предыдущая v2 с конфликтом списков и поте
     ["retry"],
   );
 });
+
+for (const id of ["solo", "retry"] as const) {
+  test(
+    "R09 и R10: сохранность " + id + " при повреждении одного источника",
+    () => {
+      const first = structuredClone(finished);
+      first.answers.be.value = "is";
+      const run = restart(first, id === "retry");
+      run.answers = run.review
+        ? { be: { value: "am", help: false } }
+        : structuredClone(finished.answers);
+      run.page = "finish";
+      run.index = run.queue.length - 1;
+      const awarded = confirmAwards({ ...run, earned: earned(run) });
+      const failed = restart(awarded, false);
+      failed.answers.be = { value: "", help: false };
+      const wrong = id === "solo" ? "retry" : "solo";
+      const code =
+        wrong === "retry" ? "v1:retry:review" : "v1:solo:independent";
+      for (const state of [awarded, failed]) {
+        for (const patch of [
+          { original: { ...first.answers, be: null } },
+          { earned: [wrong] },
+          { priorAwards: [wrong] },
+          { awardLog: [code] },
+          { awardLog: [...awarded.awardLog, code] },
+          { answers: null },
+        ]) {
+          const restored = restore(JSON.stringify({ ...state, ...patch }));
+          assert.deepEqual(earned(restored), [id]);
+          if (patch.original && state.review) {
+            assert.equal(results(restored).badge, false);
+            assert.equal(results(restored).points, 0);
+            assert.deepEqual(restored.answers, state.answers);
+          }
+          const reopened = restore(JSON.stringify(restored));
+          assert.deepEqual(earned(reopened), [id]);
+          const continued = restart(reopened, false);
+          assert.deepEqual(earned(restore(JSON.stringify(continued))), [id]);
+        }
+      }
+    },
+  );
+}
+test("Один код без подтверждений не выдаёт наград", () => {
+  const p = structuredClone(finished);
+  p.answers.be.value = "";
+  for (const code of ["v1:solo:independent", "v1:retry:review"])
+    assert.deepEqual(
+      earned(
+        restore(
+          JSON.stringify({
+            ...p,
+            original: p.answers,
+            awardLog: [code, code],
+            earned: [],
+            priorAwards: [],
+          }),
+        ),
+      ),
+      [],
+    );
+});

@@ -242,8 +242,12 @@ try {
   assert.deepEqual(saved.earned, ["retry"]);
   for (const patch of [
     { priorAwards: ["solo"] },
+    { awardLog: ["v1:solo:independent"] },
+    { awardLog: [...saved.awardLog, "v1:solo:independent"] },
+    { earned: ["solo"] },
     { answers: null },
     { answers: { be: { value: [], help: false } } },
+    { original: { ...saved.original, be: null } },
   ]) {
     await page.evaluate(
       ({ key, data }) => localStorage.setItem(key, JSON.stringify(data)),
@@ -251,7 +255,12 @@ try {
     );
     for (let i = 0; i < 2; i++) {
       await page.reload();
-      await seen(page, "Мои значки · 3");
+      await seen(page, patch.original ? "Мои значки · 2" : "Мои значки · 3");
+      if (patch.original)
+        assert.deepEqual(
+          await page.locator(".stats strong").allTextContents(),
+          ["0", "0", "0"],
+        );
       assert.equal(
         await page.locator(".won").filter({ hasText: "Всё сама" }).count(),
         0,
@@ -265,6 +274,14 @@ try {
   await link(page, "Повторение").click();
   await btn(page, "Пройти урок ещё раз").click();
   await seen(page, "Как представиться");
+  await btn(page, "К заданиям").click();
+  await btn(page, "Не знаю").click();
+  await btn(page, "Дальше").waitFor();
+  await open(page, "/progress");
+  await page
+    .locator(".won")
+    .filter({ hasText: "Работа над ошибками" })
+    .waitFor();
   assert.deepEqual(errors, []);
   console.log("Voice settings, notes, print, achievements and continuation OK");
 } finally {

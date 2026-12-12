@@ -163,6 +163,42 @@ try {
       if (assisted) await check("mistakes");
       await page.goBack();
       await click("Итоги");
+      if (!assisted) {
+        for (const patch of [
+          { awardLog: ["v1:retry:review"] },
+          { awardLog: [...state.awardLog, "v1:retry:review"] },
+          { priorAwards: ["retry"] },
+          { earned: [] },
+          { original: { ...state.original, be: null } },
+        ]) {
+          await page.evaluate(
+            (data) =>
+              localStorage.setItem(
+                "kamchatka.lesson1.v2",
+                JSON.stringify(data),
+              ),
+            { ...state, ...patch },
+          );
+          for (let i = 0; i < 2; i++) {
+            await page.reload();
+            await page.getByText(/Значок «Всё сама»/).waitFor();
+            assert.equal(
+              await page.getByText(/Работа над ошибками/).count(),
+              0,
+            );
+          }
+        }
+        await click("Пройти урок ещё раз");
+        await page.reload();
+        await see("Как представиться");
+        assert.deepEqual(
+          await page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("kamchatka.lesson1.v2")).earned,
+          ),
+          ["solo"],
+        );
+      }
       assert.deepEqual(errors, []);
       console.log(width, assisted ? "с помощью" : "самостоятельно", "OK");
       await context.close();
