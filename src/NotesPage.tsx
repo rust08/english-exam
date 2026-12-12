@@ -19,7 +19,12 @@ export function Notes() {
       <h1>Конспекты</h1>
       <p>Правила и примеры, которые удобно переписать в тетрадь.</p>
       {notes.map((n) => (
-        <Link className="paper task" key={n.id} to={"/notes/" + n.id}>
+        <Link
+          state={{ fromList: true }}
+          className="paper task"
+          key={n.id}
+          to={"/notes/" + n.id}
+        >
           <i>
             <NotebookPen />
           </i>
@@ -57,7 +62,7 @@ export function Note() {
           replace
           onClick={(e) => {
             if (
-              source &&
+              (source || state?.fromList === true) &&
               window.history.state?.idx > 0 &&
               !e.metaKey &&
               !e.ctrlKey &&

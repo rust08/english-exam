@@ -182,3 +182,63 @@ test("Повреждённый earned на первом прохождении �
     assert.deepEqual([...lessonAwards([session(restored)])], ["first"]);
   }
 });
+
+import { confirmAwards } from "../src/progress.ts";
+for (const award of ["retry", "solo"] as const) {
+  test("Немедленная запись и восстановление " + award, () => {
+    const original = structuredClone(finished);
+    original.answers.be.value = "is";
+    const attempt = restart(original, award === "retry");
+    attempt.answers =
+      award === "retry"
+        ? { be: { value: "am", help: false } }
+        : structuredClone(finished.answers);
+    attempt.page = "finish";
+    attempt.index = attempt.queue.length - 1;
+    attempt.revision = 37;
+    const saved = confirmAwards({ ...attempt, earned: earned(attempt) });
+    assert.deepEqual(saved.earned, [award]);
+    for (const patch of [
+      { answers: null },
+      { answers: { be: { value: [], help: false } } },
+      { priorAwards: ["solo", "retry"] },
+      { earned: ["unknown", "retry", "solo", "solo"] },
+      { awardLog: [null] },
+    ]) {
+      const p = restore(JSON.stringify({ ...saved, ...patch }));
+      assert.deepEqual(earned(p), [award]);
+      assert.deepEqual(p.original, original.answers);
+      assert.equal(p.revision, 37);
+      const again = restart(restore(JSON.stringify(p)), false);
+      again.answers = structuredClone(original.answers);
+      assert.deepEqual(earned(restore(JSON.stringify(again))), [award]);
+    }
+  });
+}
+test("Предыдущая v2 с конфликтом списков и потерей ответа", () => {
+  const data = {
+    ...finished,
+    original: { ...finished.answers, be: { value: "is", help: false } },
+    review: true,
+    index: 0,
+    queue: ["be"],
+    earned: ["retry", "retry", "bad"],
+    priorAwards: ["solo"],
+    answers: { be: { value: "am", help: false } },
+  };
+  assert.deepEqual(earned(restore(JSON.stringify(data))), ["retry"]);
+  assert.deepEqual(
+    earned(
+      restore(JSON.stringify({ ...data, answers: null, priorAwards: [] })),
+    ),
+    ["retry"],
+  );
+  assert.deepEqual(
+    earned(
+      restore(
+        JSON.stringify({ ...data, answers: null, priorAwards: undefined }),
+      ),
+    ),
+    ["retry"],
+  );
+});

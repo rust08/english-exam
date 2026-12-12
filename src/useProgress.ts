@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { lessons, engines, type Lesson } from "./catalog.ts";
-import type { Progress } from "./progress.ts";
+import { confirmAwards, type Progress } from "./progress.ts";
 function read(l: Lesson) {
   return engines[l.id].restore(
     localStorage.getItem(l.storage) ??
@@ -39,8 +39,11 @@ export function useProgress() {
     const engine = engines[id];
     const { p, saved } = state[id];
     async function change(update: Partial<Progress>) {
-      const next = { ...p, ...update, revision: p.revision + 1 };
-      next.earned = engine.earned(next);
+      const attempt = { ...p, ...update, revision: p.revision + 1 };
+      const next = confirmAwards({
+        ...attempt,
+        earned: engine.earned(attempt),
+      });
       function publish(value: Progress, ok: boolean) {
         set((prev) => ({ ...prev, [id]: { p: value, saved: ok } }));
       }

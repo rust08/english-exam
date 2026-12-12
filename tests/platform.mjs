@@ -126,6 +126,19 @@ try {
   assert.ok(await page.locator("[type=checkbox]").isChecked());
   await open(page, "/");
   await link(page, "Курс").click();
+  await link(page, "Конспекты").click();
+  await page.locator(".paper.task").click();
+  await btn(page, "Печать").waitFor();
+  await page.reload();
+  await link(page, "Все конспекты").click();
+  await page.waitForURL("**/notes");
+  await page.goBack();
+  await seen(page, "Карта курса");
+  await page.goForward();
+  await page.waitForURL("**/notes");
+  await page.goForward();
+  await btn(page, "Печать").waitFor();
+  await link(page, "Курс").click();
   await page.locator(".modules a").first().click();
   await voices();
   await btn(page, "Послушать I am a student.").click();
@@ -221,6 +234,34 @@ try {
     "6",
     "0",
   ]);
+  const key = "kamchatka.lesson1.v2";
+  const saved = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)),
+    key,
+  );
+  assert.deepEqual(saved.earned, ["retry"]);
+  for (const patch of [
+    { priorAwards: ["solo"] },
+    { answers: null },
+    { answers: { be: { value: [], help: false } } },
+  ]) {
+    await page.evaluate(
+      ({ key, data }) => localStorage.setItem(key, JSON.stringify(data)),
+      { key, data: { ...saved, ...patch } },
+    );
+    for (let i = 0; i < 2; i++) {
+      await page.reload();
+      await seen(page, "Мои значки · 3");
+      assert.equal(
+        await page.locator(".won").filter({ hasText: "Всё сама" }).count(),
+        0,
+      );
+      await page
+        .locator(".won")
+        .filter({ hasText: "Работа над ошибками" })
+        .waitFor();
+    }
+  }
   await link(page, "Повторение").click();
   await btn(page, "Пройти урок ещё раз").click();
   await seen(page, "Как представиться");

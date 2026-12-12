@@ -13,9 +13,16 @@ export type Progress = {
   original?: Answers;
   review: boolean;
   pending?: string[];
+  awardLog?: string[];
   priorAwards?: ("solo" | "retry")[];
   earned?: ("solo" | "retry")[];
 };
+function receipt(id: "solo" | "retry") {
+  return id === "solo" ? "v1:solo:independent" : "v1:retry:review";
+}
+export function confirmAwards(p: Progress) {
+  return { ...p, awardLog: p.earned?.map(receipt) ?? [] };
+}
 export function correct(value: string, answer: string) {
   return value.trim().toLowerCase() === answer.toLowerCase();
 }
@@ -89,6 +96,7 @@ export function makeEngine(steps: typeof firstSteps) {
       page: review ? "practice" : "intro",
       queue: review ? pending(p).map((s) => s.id) : ids,
       pending: pending(p).map((s) => s.id),
+      awardLog: earned(p).map(receipt),
       priorAwards: earned(p),
       earned: earned(p),
     };
@@ -152,19 +160,33 @@ export function makeEngine(steps: typeof firstSteps) {
     // A retry can be valid even if the original answers are unreadable.
     const review = !legacy && r.review === true;
     const queue = review ? r.queue : ids;
-    // Older v2 retries stored only the cumulative list. Never trust it on a first run.
-    const historyAwards =
-      r.priorAwards === undefined ? r.earned : r.priorAwards;
-    const savedAwards =
-      original && Array.isArray(historyAwards)
-        ? [
-            ...new Set(
-              historyAwards.filter(
-                (id): id is "solo" | "retry" => id === "solo" || id === "retry",
-              ),
-            ),
-          ]
-        : undefined;
+    const validQueue =
+      Array.isArray(queue) &&
+      queue.length > 0 &&
+      new Set(queue).size === queue.length &&
+      queue.every((id) => ids.includes(id));
+    const answers = validQueue ? clean(r.answers, queue, review, legacy) : {};
+    // A receipt includes the award twice so one damaged ID cannot become another.
+    const known = ["solo", "retry"] as const;
+    const savedAwards = original
+      ? known.filter((id) => {
+          const listed = Array.isArray(r.earned) && r.earned.includes(id);
+          const prior =
+            Array.isArray(r.priorAwards) && r.priorAwards.includes(id);
+          if (Array.isArray(r.awardLog) && r.awardLog.includes(receipt(id)))
+            return true;
+          if (listed && prior) return true;
+          if (r.awardLog !== undefined || !listed) return false;
+          // Pre-receipt v2: old cumulative lists or a just-finished attempt.
+          const lostAttempt = validQueue && queue.some((id) => !answers[id]);
+          return (
+            r.priorAwards === undefined ||
+            (lostAttempt &&
+              r.page === "finish" &&
+              id === (review ? "retry" : "solo"))
+          );
+        })
+      : undefined;
     const fallback: Progress = original
       ? {
           ...initial,
@@ -172,21 +194,17 @@ export function makeEngine(steps: typeof firstSteps) {
           original,
           answers: original,
           ...(savedAwards
-            ? { priorAwards: savedAwards, earned: savedAwards }
+            ? {
+                awardLog: savedAwards.map(receipt),
+                priorAwards: savedAwards,
+                earned: savedAwards,
+              }
             : {}),
           page: "finish",
           index: ids.length - 1,
         }
       : { ...initial, revision };
-    if (
-      !record(r.answers) ||
-      !Array.isArray(queue) ||
-      !queue.length ||
-      new Set(queue).size !== queue.length ||
-      !queue.every((id) => ids.includes(id))
-    )
-      return fallback;
-    const answers = clean(r.answers, queue, review, legacy);
+    if (!record(r.answers) || !validQueue) return fallback;
     // An empty object is expected at the start of a new attempt.
     if (
       original &&
@@ -204,6 +222,7 @@ export function makeEngine(steps: typeof firstSteps) {
     if (original && Array.isArray(r.pending))
       base.pending = r.pending.filter((id) => ids.includes(id));
     if (savedAwards) {
+      base.awardLog = savedAwards.map(receipt);
       base.priorAwards = savedAwards;
       base.earned = savedAwards;
     }
