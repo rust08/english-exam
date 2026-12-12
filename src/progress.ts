@@ -38,18 +38,19 @@ export function results(p: Progress) {
   const helped = done.filter((s) => missed.includes(s) || p.answers[s.id].help);
   return {
     completed: done.length,
-    points: p.original ? ids.length : done.length,
+    points: p.original ? ids.length : p.review ? 0 : done.length,
     missed,
     helped,
     alone: done.filter((s) => !helped.includes(s)),
-    badge: !!p.original || done.length === ids.length,
+    badge: !!p.original || (!p.review && done.length === ids.length),
   };
 }
 export function restart(p: Progress, review: boolean): Progress {
   return {
     ...initial,
     revision: p.revision,
-    original: p.original ?? p.answers,
+    original:
+      p.original ?? (!p.review && results(p).badge ? p.answers : undefined),
     review,
     page: review ? "practice" : "intro",
     queue: review ? results(p).missed.map((s) => s.id) : ids,
@@ -90,33 +91,43 @@ export function restore(json: string | null): Progress {
   } catch {
     return initial;
   }
-  if (!record(r) || !record(r.answers)) return initial;
+  if (!record(r)) return initial;
   const legacy = r.version === undefined || r.version === 1;
   if (!legacy && r.version !== 2) return initial;
   const history = clean(r.original, ids, false);
   const original =
     !legacy && ids.every((id) => history[id]) ? history : undefined;
-  const review = !!original && r.review === true;
-  const queue = review ? r.queue : ids;
-  if (
-    !Array.isArray(queue) ||
-    !queue.length ||
-    new Set(queue).size !== queue.length ||
-    !queue.every((id) => ids.includes(id))
-  )
-    return {
-      ...initial,
-      original,
-      page: original ? "finish" : "home",
-      answers: original ?? {},
-    };
-  const answers = clean(r.answers, queue, review, legacy);
   const revision =
     typeof r.revision === "number" &&
     Number.isSafeInteger(r.revision) &&
     r.revision >= 0
       ? r.revision
       : 0;
+  // A retry can be valid even if the original answers are unreadable.
+  const review = !legacy && r.review === true;
+  const queue = review ? r.queue : ids;
+  const fallback: Progress = original
+    ? {
+        ...initial,
+        revision,
+        original,
+        answers: original,
+        page: "finish",
+        index: ids.length - 1,
+      }
+    : { ...initial, revision };
+  if (
+    !record(r.answers) ||
+    !Array.isArray(queue) ||
+    !queue.length ||
+    new Set(queue).size !== queue.length ||
+    !queue.every((id) => ids.includes(id))
+  )
+    return fallback;
+  const answers = clean(r.answers, queue, review, legacy);
+  // An empty object is expected at the start of a new attempt.
+  if (original && Object.keys(r.answers).length !== Object.keys(answers).length)
+    return fallback;
   const base = { ...initial, answers, original, review, queue, revision };
   const missing = queue.findIndex((id) => !answers[id]);
   const cursor =

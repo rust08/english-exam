@@ -111,3 +111,49 @@ export async function allAssisted(browser) {
     await page.close();
   }
 }
+
+export async function recoverHistory(page) {
+  const read = () =>
+    page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+  const before = await read();
+  assert.equal(
+    Object.keys(before.original).filter((id) => !id.endsWith("-extra")).length,
+    6,
+  );
+  const other = await page.context().newPage();
+  other.setDefaultTimeout(4000);
+  // Leave this tab on the old revision until it tries to answer.
+  await other.addInitScript(() =>
+    window.addEventListener("storage", (e) => e.stopImmediatePropagation()),
+  );
+  await other.goto(url);
+  await other.getByText("I ___ at home.").waitFor();
+  await page.evaluate((k) => {
+    const state = JSON.parse(localStorage.getItem(k));
+    state.answers = null;
+    localStorage.setItem(k, JSON.stringify(state));
+  }, key);
+  for (let i = 0; i < 2; i++) {
+    await page.reload();
+    await page.getByText("Значок «Первый урок»").waitFor();
+    await page.getByText("За активность · 6 из 6 баллов").waitFor();
+    await page.getByText("Завершено заданий · 6 из 6").waitFor();
+  }
+  await page.getByRole("button", { name: "Повторить ошибки" }).click();
+  await page.getByText("I ___ at home.").waitFor();
+  const resumed = await read();
+  assert.equal(resumed.revision, before.revision + 1);
+  assert.deepEqual(resumed.original, before.original);
+  await other.getByRole("button", { name: "are", exact: true }).click();
+  // An ordinary action in the recovered tab must still work.
+  await page.getByRole("button", { name: "am", exact: true }).click();
+  await page.getByText("Верно!", { exact: true }).waitFor();
+  await other.reload();
+  await other.getByText("Верно!", { exact: true }).waitFor();
+  const saved = await read();
+  assert.equal(saved.revision, before.revision + 2);
+  assert.deepEqual(saved.original, before.original);
+  assert.equal(saved.answers.be.value, "am");
+  await other.close();
+  console.log("R12: recovery, reload, stale tab and continued practice OK");
+}

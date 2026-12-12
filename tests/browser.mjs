@@ -1,4 +1,4 @@
-import { regressions, allAssisted } from "./regressions.mjs";
+import { recoverHistory, regressions, allAssisted } from "./regressions.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -9,10 +9,11 @@ try {
   await allAssisted(browser);
   for (const width of [360, 1366])
     for (const assisted of [false, true]) {
-      const page = await browser.newPage({
+      const context = await browser.newContext({
         viewport: { width, height: width === 360 ? 800 : 768 },
         hasTouch: width === 360,
       });
+      const page = await context.newPage();
       page.setDefaultTimeout(4000);
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -129,7 +130,7 @@ try {
         await click("Повторить ошибки");
         await see("I ___ at home.");
         await check("retry");
-        await click("am");
+        await recoverHistory(page);
         await click("Дальше");
         await see("We meet ___ nine.");
         await click("at");
@@ -157,7 +158,7 @@ try {
       await click("Итоги");
       assert.deepEqual(errors, []);
       console.log(width, assisted ? "с помощью" : "самостоятельно", "OK");
-      await page.close();
+      await context.close();
     }
   const audio = await browser.newPage();
   await audio.addInitScript(() => {

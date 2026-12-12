@@ -132,3 +132,72 @@ for (const mode of ["ошибки", "не знаю", "подсказки"])
     assert.equal(results(again).completed, 0);
     assert.deepEqual(again.original, p.answers);
   });
+
+const history = Object.fromEntries(
+  steps.map(({ id, main }, i) => [
+    id,
+    { value: i ? main.answer : "is", help: i === 2 },
+  ]),
+);
+history["be-extra"] = { value: "am", help: false };
+const retry = {
+  ...initial,
+  revision: 42,
+  original: history,
+  page: "practice",
+  review: true,
+  queue: ["be"],
+};
+for (const answers of [null, undefined, [], "bad", { be: null }]) {
+  test("R12: восстановление при answers = " + JSON.stringify(answers), () => {
+    const p = restore(JSON.stringify({ ...retry, answers }));
+    assert.equal(p.page, "finish");
+    assert.equal(p.revision, 42);
+    assert.equal(p.index, steps.length - 1);
+    assert.equal(p.review, false);
+    assert.deepEqual(p.answers, history);
+    assert.deepEqual(p.original, history);
+    assert.equal(results(p).points, 6);
+    assert.ok(results(p).badge);
+    assert.deepEqual(restore(JSON.stringify(p)), p);
+    const next = restore(JSON.stringify(restart(p, true)));
+    assert.deepEqual(next.original, history);
+    assert.ok(results(next).badge);
+    assert.equal(results(next).points, 6);
+  });
+}
+test("R12: повреждённая история не удаляет текущие ответы и не даёт награду", () => {
+  const answers = { be: history.be, article: history.article };
+  const p = restore(
+    JSON.stringify({
+      ...initial,
+      page: "practice",
+      index: 2,
+      original: { ...history, it: { value: 42, help: false } },
+      answers,
+    }),
+  );
+  assert.equal(p.index, 2);
+  assert.deepEqual(p.answers, answers);
+  assert.equal(results(p).points, 2);
+  assert.equal(results(p).badge, false);
+  assert.equal(p.original, undefined);
+});
+test("R12: ответы повторения сохраняют свой тип без награды за неполную историю", () => {
+  const answers = { article: { value: "an", help: false } };
+  const p = restore(
+    JSON.stringify({
+      ...retry,
+      queue: ["article"],
+      page: "finish",
+      original: { be: history.be },
+      answers,
+    }),
+  );
+  assert.ok(p.review);
+  assert.deepEqual(p.answers, answers);
+  assert.equal(results(p).alone.length, 1);
+  assert.equal(results(p).badge, false);
+  assert.equal(results(p).points, 0);
+  assert.equal(restart(p, false).original, undefined);
+});

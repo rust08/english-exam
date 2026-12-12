@@ -26,7 +26,7 @@ function App() {
   const [home, show] = useState(false);
   const [left, count] = useState(() => days());
   const page = home ? "home" : p.page;
-  const { points, completed, missed, helped, alone } = results(p);
+  const { points, completed, badge, missed, helped, alone } = results(p);
   const step = steps.find((s) => s.id === p.queue[p.index])!;
   const task = p.extra || p.review ? step.extra : step.main;
   const id = step.id + (p.extra ? "-extra" : "");
@@ -244,9 +244,11 @@ function App() {
               </>
             ) : page === "finish" ? (
               <>
-                <b>
-                  <Star /> Значок «Первый урок»
-                </b>
+                {badge && (
+                  <b>
+                    <Star /> Значок «Первый урок»
+                  </b>
+                )}
                 <h1 tabIndex={-1}>
                   {p.review ? "Повторение завершено!" : "Урок пройден!"}
                 </h1>
@@ -255,9 +257,11 @@ function App() {
                 </p>
                 <strong>За активность · {points} из 6 баллов</strong>
                 <small>
-                  {p.original
-                    ? "Баллы и значок уже получены за первый урок."
-                    : "Баллы даются за выполнение, даже с подсказкой."}
+                  {!badge
+                    ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
+                    : p.original
+                      ? "Баллы и значок уже получены за первый урок."
+                      : "Баллы даются за выполнение, даже с подсказкой."}
                 </small>
                 <p>
                   {alone.length === completed
