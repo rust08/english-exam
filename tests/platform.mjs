@@ -1,3 +1,4 @@
+import { examRevision } from "./examRevision.mjs";
 import { releaseTest } from "./release.mjs";
 import { weekRevision } from "./weekRevision.mjs";
 import { weekTest } from "./week.mjs";
@@ -56,6 +57,7 @@ async function layout(page, name, width) {
     await snapshot(page, "screens/platform/" + width + "-" + name + ".png");
 }
 try {
+  await examRevision(browser, url);
   await releaseTest(browser, url, useWebkit);
   await weekRevision(browser, url, useWebkit);
   await weekTest(browser, url, useWebkit);

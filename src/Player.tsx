@@ -189,28 +189,48 @@ export function Player({
                   </b>
                 ))}
             <h1 tabIndex={-1}>
-              {p.review ? "Повторение завершено!" : "Урок пройден!"}
+              {p.review
+                ? "Повторение завершено!"
+                : session.lesson.exam
+                  ? "Тест сдан"
+                  : "Урок пройден!"}
             </h1>
             <p>
-              Завершено заданий · {completed} из {p.queue.length}
+              {session.lesson.exam ? (
+                <>
+                  Отвечено · {completed} из {p.queue.length}
+                  <br />
+                  Верно · {alone.length}
+                  <br />
+                  Пропущено · {session.result.skipped}
+                </>
+              ) : (
+                <>
+                  Завершено заданий · {completed} из {p.queue.length}
+                </>
+              )}
             </p>
             <strong>
               За активность · {points} из {steps.length} баллов
             </strong>
             <small>
-              {!badge
-                ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
-                : p.original
-                  ? "Баллы за этот урок уже учтены."
-                  : "Баллы даются за выполнение, даже с подсказкой."}
+              {session.lesson.exam
+                ? "Каждый номер с ответом даёт один балл за все сдачи. Пропуски и повторение баллов не дают."
+                : !badge
+                  ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
+                  : p.original
+                    ? "Баллы за этот урок уже учтены."
+                    : "Баллы даются за выполнение, даже с подсказкой."}
             </small>
-            <p>
-              {alone.length === completed
-                ? "Все задания получились самостоятельно!"
-                : alone.length
-                  ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
-                  : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
-            </p>
+            {!session.lesson.exam && (
+              <p>
+                {alone.length === completed
+                  ? "Все задания получились самостоятельно!"
+                  : alone.length
+                    ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
+                    : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
+              </p>
+            )}
             {session.lesson.exam && <Results session={session} />}
             {session.lesson.second && <Story oral={session.lesson.second} />}
             {session.lesson.oral && (
@@ -240,7 +260,7 @@ export function Player({
                   {list.length}
                 </h3>
                 {list.map((s) => (
-                  <details key={s.topic}>
+                  <details key={s.id}>
                     <summary>{s.topic}</summary>
                     {(p.review ? s.extra : s.main).why}
                   </details>

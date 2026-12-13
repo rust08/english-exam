@@ -80,7 +80,7 @@ test("История после повторной сдачи и пропуск�
     }),
   );
   assert.deepEqual(resumed.original, answers);
-  assert.equal(e.results(resumed).points, 15);
+  assert.equal(e.results(resumed).points, 14);
   const done = e.restore(
     JSON.stringify({
       ...resumed,
@@ -107,4 +107,86 @@ test("Сокращения и неверные конструкции", () => {
     assert.ok(!correct(v, find(id)));
   assert.ok(correct("I didn’t work.", find("past-no")));
   assert.ok(correct("mustn’t", find("modal-ban")));
+});
+
+test("R01 · уникальные номера, пропуски и ошибочный ответ", () => {
+  let p = e.initial;
+  const restore = (data: unknown) => e.restore(JSON.stringify(data));
+  for (const [indices, points] of [
+    [[2], 1],
+    [[0], 2],
+    [exam.steps.map((_, i) => i), 15],
+    [[2], 15],
+  ] as const) {
+    const answers = Object.fromEntries(
+      exam.steps.map((s, i) => [
+        s.id,
+        {
+          help: false,
+          value: indices.some((n) => i === n)
+            ? points === 2
+              ? "leave"
+              : s.main.answer
+            : "",
+        },
+      ]),
+    );
+    p = restore({ ...p, page: "finish", answers });
+    const r = e.results(p);
+    assert.equal(r.completed, indices.length);
+    assert.equal(r.skipped, 15 - indices.length);
+    assert.equal(r.helped.length, 0);
+    assert.equal(r.points, points);
+    assert.equal(r.alone.length, points === 2 ? 0 : indices.length);
+    assert.equal(e.pending(p).length, 15 - r.alone.length);
+    if (points === 1) {
+      assert.deepEqual(e.earned(p), []);
+      const retry = e.restart(p, true);
+      assert.equal(
+        e.results({
+          ...retry,
+          answers: { "final-leaves": { value: "leaves", help: false } },
+        }).points,
+        1,
+      );
+    }
+    p = restore(e.restart(p, false));
+    assert.equal(e.results(p).points, points);
+    assert.equal(p.original?.["final-where"].value, "do");
+  }
+});
+test("R02 · сохранение четырнадцати ответов без подстановки ключей", () => {
+  for (const bad of [undefined, null, {}, { value: {}, help: false }]) {
+    const answers = Object.fromEntries(
+      exam.steps.map((s, i) => [
+        s.id,
+        { value: i ? s.main.answer : "leave", help: false },
+      ]),
+    );
+    const raw = {
+      ...e.initial,
+      page: "finish",
+      revision: 90,
+      answers: { ...answers, "final-where": bad },
+    };
+    const p = e.restore(JSON.stringify(raw));
+    assert.equal(p.index, 2);
+    assert.equal(p.page, "practice");
+    assert.equal(p.revision, 90);
+    assert.equal(Object.keys(p.sheet!).length, 14);
+    assert.equal(p.sheet!["final-leaves"], "leave");
+    assert.equal(p.sheet!["final-where"], undefined);
+    assert.deepEqual(p.answers, {});
+    assert.deepEqual(e.earned(p), []);
+    const again = e.restore(
+      JSON.stringify({
+        ...p,
+        index: 3,
+        sheet: { ...p.sheet, "final-where": "do" },
+      }),
+    );
+    assert.equal(Object.keys(again.sheet!).length, 15);
+    assert.equal(e.results(again).points, 14);
+    assert.deepEqual(e.earned(again), []);
+  }
 });
