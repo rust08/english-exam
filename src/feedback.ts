@@ -1,3 +1,4 @@
+import { hours } from "./hours.ts";
 import type { Task } from "./types.ts";
 export function cards(options: string[]) {
   return options.map((word, i) => ({
@@ -19,12 +20,25 @@ export function explain(task: Task, value: string) {
   if (!text) return messages;
   if (task.clockTarget) {
     const target = task.clockTarget;
-    const hour = text.match(/\b(?:half past (\w+)|(\w+) thirty|(\d+):30)\b/);
-    const named = hour?.slice(1).find(Boolean);
-    if (named && named !== target && named !== (target === "eight" ? "8" : "6"))
+    const hour = text.match(
+      /\b(?:half past ([a-z]+)|([a-z]+) thirty|(0?[1-9]|1[0-2]):30)\b/,
+    );
+    const named = hour?.[1] ?? hour?.[2];
+    const recognized = hour?.[3]
+      ? hours[Number(hour[3]) - 1]
+      : named && hours.includes(named)
+        ? named
+        : undefined;
+    if (recognized && recognized !== target)
       messages.push(
-        "Проверь час. " + named + " здесь не подходит. Нужен " + target + ".",
+        "Проверь час. " +
+          (hour?.[3] ?? recognized) +
+          " здесь не подходит. Нужен " +
+          target +
+          ".",
       );
+    else if (!recognized && /\b(?:thirty|half past)\.?$/.test(text))
+      messages.push("Укажи час вместе с минутами.");
     const at = /\bat\b/.test(text);
     if (!task.action && at)
       messages.push("Здесь at лишнее. Мы называем само время.");
@@ -38,7 +52,7 @@ export function explain(task: Task, value: string) {
       );
     if (task.action && !/\bi get up\b/.test(text))
       messages.push("Перед временем назови действие — I get up.");
-  } else if (/^yes,? (i'm|she's)\.?$/.test(text))
+  } else if (task.shortAnswer && /^yes,? (i'm|she's)\.?$/.test(text))
     messages.push("В конце краткого ответа оставь глагол полным.");
   else if (task.answer.includes(" not ") && !/\bnot\b|n't\b/.test(text))
     messages.push("В ответе потерялось отрицание.");

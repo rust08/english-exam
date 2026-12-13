@@ -1,13 +1,16 @@
+import { hours } from "./hours.ts";
 import type { Task, Lesson, Step } from "./types.ts";
 const theory = "Авторское · тема 1, с. 5–6 и The verb To Be";
 function pair(
+  id: string,
+  level: number,
   topic: string,
   hint: string,
   source: string,
   main: Task,
   extra: Task,
 ) {
-  return { topic, hint, source, main, extra };
+  return { id, level, topic, hint, source, main, extra };
 }
 function choice(
   prompt: string,
@@ -77,15 +80,23 @@ const neg = "Авторское · с. 2, упр. 5 и с. 6";
 const question = "Авторское · с. 3, упр. 6 и с. 6";
 const tr = "Авторское · с. 4, упр. 8 и с. 6";
 const review = "Авторское · DEV-01 и DEV-03";
-function time(hour: string, n: number, ru: string, action = false): Task {
-  const forms = ["half past " + hour, hour + " thirty", n + ":30"];
+function time(n: 6 | 8, ru: string, action = false): Task {
+  const hour = hours[n - 1];
+  const forms = [
+    "half past " + hour,
+    hour + " thirty",
+    n + ":30",
+    String(n).padStart(2, "0") + ":30",
+  ];
   const answers = (action ? ["I get up at "] : ["It is ", "It's "]).flatMap(
     (prefix) => forms.map((v) => prefix + v),
   );
   return {
     ...translate(
       ru,
-      answers.join("|"),
+      (action ? answers : [...answers, ...answers.map((a) => a + " now")]).join(
+        "|",
+      ),
       action
         ? "Get up — вставать. Перед точным временем действия ставим at."
         : "Идёт " +
@@ -103,6 +114,8 @@ function time(hour: string, n: number, ru: string, action = false): Task {
 }
 const data = [
   pair(
+    "be02-01",
+    1,
     "I и am",
     "С I выбираем am.",
     forms,
@@ -110,6 +123,8 @@ const data = [
     choice("I ___ tired.", "am", "Я устала.", "Перед tired после I ставим am."),
   ),
   pair(
+    "be02-02",
+    1,
     "Одно имя",
     "Имя одного человека можно заменить he или she.",
     forms,
@@ -122,6 +137,8 @@ const data = [
     choice("Max ___ here.", "is", "Макс здесь.", "Max можно заменить на he."),
   ),
   pair(
+    "be02-03",
+    1,
     "Имя и я",
     "Если я вместе с кем-то, получается we.",
     forms,
@@ -139,6 +156,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-04",
+    1,
     "You и are",
     "You означает «ты» или «вы». Форма одинаковая.",
     forms,
@@ -152,10 +171,12 @@ const data = [
       "You ___ right.",
       "are",
       "Ты права.",
-      "После you всегда are в настоящем времени.",
+      "В настоящем времени у глагола to be с you выбираем форму are.",
     ),
   ),
   pair(
+    "be02-05",
+    2,
     "Порядок слов",
     "Сначала кто, потом to be, потом где.",
     theory,
@@ -173,6 +194,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-06",
+    2,
     "Отрицание",
     "Not ставим после to be.",
     neg,
@@ -190,6 +213,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-07",
+    2,
     "Общий вопрос",
     "Вынеси форму to be перед подлежащим.",
     question,
@@ -207,6 +232,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-08",
+    2,
     "Две части фразы",
     "Собери две части с and. В каждой нужен свой глагол.",
     theory,
@@ -224,6 +251,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-09",
+    3,
     "Пропущенный глагол",
     "Для нескольких людей подходит форма как у they.",
     forms,
@@ -234,15 +263,20 @@ const data = [
       "Friends — несколько друзей.",
       "Введи одно слово.",
     ),
-    write(
-      "The books ___ here.",
-      "are",
-      "Книги здесь.",
-      "Books можно заменить на they.",
-      "Введи одно слово.",
-    ),
+    {
+      hint: "Books — несколько книг. Замени их местоимением they.",
+      ...write(
+        "The books ___ here.",
+        "are",
+        "Книги здесь.",
+        "Books можно заменить на they.",
+        "Введи одно слово.",
+      ),
+    },
   ),
   pair(
+    "be02-10",
+    3,
     "Отрицательная форма",
     "Добавь not к нужной форме. Можно сократить.",
     neg,
@@ -262,6 +296,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-11",
+    3,
     "Вопрос целиком",
     "Поменяй местами подлежащее и глагол.",
     question,
@@ -281,25 +317,36 @@ const data = [
     ),
   ),
   pair(
+    "be02-12",
+    3,
     "Краткий ответ",
     "Ответь от себя. В конце утвердительного ответа глагол звучит полностью.",
     question,
-    write(
-      "Are you ready?",
-      "Yes, I am|Yes I am",
-      "Ты готова? — Да.",
-      "Yes, I am. На I’m ответ закончить нельзя, после сокращения нужно продолжение.",
-      "Ответь кратко «да» от своего лица.",
-    ),
-    write(
-      "Is she busy?",
-      "Yes, she is|Yes she is",
-      "Она занята? — Да.",
-      "В конце краткого ответа нужно полное is.",
-      "Ответь кратко «да» с she.",
-    ),
+    {
+      shortAnswer: true,
+      ...write(
+        "Are you ready?",
+        "Yes, I am|Yes I am",
+        "Ты готова? — Да.",
+        "Yes, I am. На I’m ответ закончить нельзя, после сокращения нужно продолжение.",
+        "Ответь кратко «да» от своего лица.",
+      ),
+    },
+    {
+      shortAnswer: true,
+      hint: "Вопрос о ней. После Yes поставь she и полную форму глагола.",
+      ...write(
+        "Is she busy?",
+        "Yes, she is|Yes she is",
+        "Она занята? — Да.",
+        "В конце краткого ответа нужно полное is.",
+        "Ответь кратко «да» с she.",
+      ),
+    },
   ),
   pair(
+    "be02-13",
+    4,
     "Исправляем согласование",
     "Проверь, кто выполняет роль подлежащего.",
     theory,
@@ -317,6 +364,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-14",
+    4,
     "Вопрос без do",
     "Для вопроса с to be достаточно переставить глагол.",
     question,
@@ -334,6 +383,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-15",
+    4,
     "Перевод отрицания",
     "Not следует сразу после am, is или are.",
     tr,
@@ -351,6 +402,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-16",
+    4,
     "Вопрос о месте",
     "После Where поставь форму to be.",
     tr,
@@ -368,6 +421,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-17",
+    5,
     "Артикль и звук й",
     "Слушай первый звук, а не букву.",
     review,
@@ -387,6 +442,8 @@ const data = [
     ),
   ),
   pair(
+    "be02-18",
+    5,
     "Немая h",
     "Если h не слышно, учитывай следующий звук.",
     review,
@@ -406,31 +463,36 @@ const data = [
     ),
   ),
   pair(
+    "be02-19",
+    5,
     "Который час",
     "Half past — половина часа после названного часа.",
     review,
-    time("eight", 8, "Сейчас половина девятого."),
-    time("six", 6, "Сейчас половина седьмого."),
+    time(8, "Сейчас половина девятого."),
+    time(6, "Сейчас половина седьмого."),
   ),
   pair(
+    "be02-20",
+    5,
     "Время действия",
     "Когда говоришь, во сколько что-то делаешь, перед временем нужен предлог.",
     review,
-    time("eight", 8, "Я встаю в 8:30.", true),
-    time("six", 6, "Я встаю в 6:30.", true),
+    time(8, "Я встаю в 8:30.", true),
+    time(6, "Я встаю в 6:30.", true),
   ),
 ];
-const steps: Step[] = data.map(({ source, topic, hint, main, extra }, i) => {
-  const id = "be02-" + String(i + 1).padStart(2, "0");
-  return {
-    id,
-    topic,
-    hint,
-    level: 1 + Math.floor(i / 4),
-    main: { ...main, id, source },
-    extra: { ...extra, id: id + "-extra", source },
-  };
-});
+const steps: Step[] = data.map(
+  ({ id, level, source, topic, hint, main, extra }) => {
+    return {
+      id,
+      topic,
+      hint,
+      level,
+      main: { ...main, id, source },
+      extra: { ...extra, id: id + "-extra", source },
+    };
+  },
+);
 export const practice: Lesson = {
   id: "lesson-02",
   storage: "kamchatka.lesson2.v2",

@@ -301,7 +301,9 @@ export function Player({
             {!attempt ? (
               <>
                 <Exercise
-                  key={id}
+                  key={lessonId + task.id}
+                  lessonId={lessonId}
+                  mode={p.review ? "review" : p.original ? "repeat" : "first"}
                   draftId={lessonId + "." + task.id + "." + p.revision}
                   task={task}
                   submit={submit}
@@ -320,7 +322,7 @@ export function Player({
                     </button>
                   )}
                 </div>
-                {p.hint && <p role="status">{step.hint}</p>}
+                {p.hint && <p role="status">{task.hint ?? step.hint}</p>}
               </>
             ) : (
               <>
@@ -371,7 +373,7 @@ export function Player({
                     {!ok && task.kind === "choice" && attempt.value && (
                       <p>{task.why}</p>
                     )}
-                    {step.hint}
+                    {task.hint ?? step.hint}
                   </details>
                 </div>
                 {!ok && !p.extra && !p.review && (

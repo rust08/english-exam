@@ -1,4 +1,6 @@
 export type Task = {
+  hint?: string;
+  shortAnswer?: boolean;
   instruction?: string;
   alternatives?: string[];
   translation?: string;

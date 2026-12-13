@@ -3,7 +3,7 @@ import { steps } from "../src/lesson.ts";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { snapshot } from "./snapshot.mjs";
-export async function practiceTest(browser, url, webkit) {
+export async function practiceTest(browser, url, webkit, solo = false) {
   await mkdir("screens/practice", { recursive: true });
   const page = await browser.newPage();
   page.setDefaultTimeout(6000);
@@ -13,6 +13,7 @@ export async function practiceTest(browser, url, webkit) {
     page.getByText(text, { exact: true }).first().waitFor();
   const widths = [320, 360, 390, 430, 768, 1366, 1920];
   async function layout(name) {
+    if (solo) return;
     for (const width of widths) {
       await page.setViewportSize({ width, height: 800 });
       await page.evaluate(() => document.fonts.ready);
@@ -45,7 +46,7 @@ export async function practiceTest(browser, url, webkit) {
   for (const [i, { main: t }] of practice.steps.entries()) {
     await see(t.prompt);
     if ([0, 7, 10, 12, 15, 18].includes(i)) await layout("step-" + (i + 1));
-    if (i === 2) {
+    if (!solo && i === 2) {
       await click("Подсказка");
       await see(practice.steps[i].hint);
     }
@@ -54,6 +55,7 @@ export async function practiceTest(browser, url, webkit) {
       if (i === 7) {
         await click("Добавить is 1");
         await click("Добавить is 5");
+        await page.reload();
         await click("Убрать is 1");
         await click("Убрать is 5");
       }
@@ -73,9 +75,13 @@ export async function practiceTest(browser, url, webkit) {
     } else {
       const value =
         i === 18
-          ? "now at half past ten"
+          ? solo
+            ? "It's 08:30"
+            : "now at half past ten"
           : i === 19
-            ? "I get up at eight thirty."
+            ? solo
+              ? "I get up at 08:30"
+              : "I get up at eight thirty."
             : (t.alternatives?.[0] ?? t.answer);
       await page.locator("input").fill(value);
       if (i === 14) {
@@ -86,7 +92,7 @@ export async function practiceTest(browser, url, webkit) {
       }
       await page.locator("input").press("Enter");
     }
-    if (i === 18) {
+    if (!solo && i === 18) {
       await clickCheck();
       async function clickCheck() {
         await page.getByText(/Здесь at лишнее/).waitFor();
@@ -104,6 +110,22 @@ export async function practiceTest(browser, url, webkit) {
       await see("Верно!");
     }
     await click(i === 19 ? "К итогам" : "Дальше");
+  }
+  if (solo) {
+    await see("Самостоятельно · 20");
+    await page.reload();
+    await see("Самостоятельно · 20");
+    await see("Что повторить · 0");
+    assert.deepEqual(
+      await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)).earned,
+        practice.storage,
+      ),
+      ["solo"],
+    );
+    await page.close();
+    console.log("20 independent answers including 08:30, zero errors, solo OK");
+    return;
   }
   await see("Самостоятельно · 18");
   await see("Что повторить · 1");

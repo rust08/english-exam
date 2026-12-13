@@ -3,21 +3,32 @@ import { useRef, useLayoutEffect, useState } from "react";
 
 import { inputProps, type Task } from "./lesson.ts";
 export function Exercise({
+  lessonId,
+  mode,
   draftId,
   task,
   submit,
 }: {
+  lessonId: string;
+  mode: string;
   draftId: string;
   task: Task;
   submit: (value: string) => void;
 }) {
+  const draftKey = "kamchatka.draft." + lessonId;
   // A draft belongs only to this tab and revision. It never counts as an answer.
   const [draft] = useState(() => {
     try {
       const raw = JSON.parse(
-        sessionStorage.getItem("kamchatka.draft") || "null",
+        sessionStorage.getItem(draftKey) ??
+          sessionStorage.getItem("kamchatka.draft") ??
+          "null",
       );
-      if (raw?.id === draftId && typeof raw.value === "string")
+      if (
+        raw?.id === draftId &&
+        (raw.mode === undefined || raw.mode === mode) &&
+        typeof raw.value === "string"
+      )
         return raw.value as string;
     } catch {}
     return "";
@@ -32,14 +43,15 @@ export function Exercise({
     if (task.kind === "choice") return;
     try {
       sessionStorage.setItem(
-        "kamchatka.draft",
+        draftKey,
         JSON.stringify({
           id: draftId,
+          mode,
           value: task.kind === "order" ? words.join(" ") : value,
         }),
       );
     } catch {}
-  }, [draftId, task.kind, words, value]);
+  }, [draftKey, mode, draftId, task.kind, words, value]);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const check = useRef<HTMLButtonElement>(null);
   const target = useRef<string | null>(null);

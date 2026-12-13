@@ -1,3 +1,4 @@
+import { revisionTest } from "./revision.mjs";
 import { practiceTest } from "./practice.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { chromium, webkit } from "playwright";
@@ -53,6 +54,8 @@ async function layout(page, name, width) {
 }
 try {
   await practiceTest(browser, url, useWebkit);
+  await revisionTest(browser, url, useWebkit);
+  await practiceTest(browser, url, useWebkit, true);
   await mkdir("screens/platform", { recursive: true });
   for (const width of [320, 360, 390, 430, 768, 1366, 1920]) {
     const page = await browser.newPage({
@@ -198,6 +201,7 @@ try {
     await btn(page, name).click();
   await page.locator("input").fill("is");
   await link(page, "Открыть конспект").click();
+  await link(page, "Вернуться к уроку").waitFor();
   await page.goBack();
   await page.locator("input").waitFor();
   assert.equal(await page.locator("input").inputValue(), "is");
