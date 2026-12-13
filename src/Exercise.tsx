@@ -1,55 +1,57 @@
+import { cards, restoreCards } from "./feedback";
 import { useRef, useLayoutEffect, useState } from "react";
-import { Volume2 } from "lucide-react";
-import type { Task } from "./lesson.ts";
-export function Listen({ phrase }: { phrase: string }) {
-  const [failed, set] = useState(false);
-  function speak() {
-    try {
-      const voice = window.speechSynthesis
-        .getVoices()
-        .find((v) => /^en[-_]/i.test(v.lang));
-      if (!voice) return set(true);
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(phrase);
-      u.voice = voice;
-      u.lang = voice.lang;
-      u.rate = 0.83;
-      u.onerror = (e) => {
-        if (!["interrupted", "canceled"].includes(e.error)) set(true);
-      };
-      set(false);
-      speechSynthesis.speak(u);
-    } catch {
-      set(true);
-    }
-  }
-  return (
-    <div>
-      <button
-        className="audio"
-        onClick={speak}
-        aria-label={"Послушать " + phrase}
-      >
-        <Volume2 />
-        <span lang="en">{phrase}</span>
-      </button>
-      {failed && (
-        <p role="status">
-          Озвучка недоступна. Можно прочитать фразу и идти дальше.
-        </p>
-      )}
-    </div>
-  );
-}
+
+import { inputProps, type Task } from "./lesson.ts";
 export function Exercise({
+  lessonId,
+  mode,
+  draftId,
   task,
   submit,
 }: {
+  lessonId: string;
+  mode: string;
+  draftId: string;
   task: Task;
   submit: (value: string) => void;
 }) {
-  const [words, set] = useState<string[]>([]);
-  const [value, write] = useState("");
+  const draftKey = "kamchatka.draft." + lessonId;
+  // A draft belongs only to this tab and revision. It never counts as an answer.
+  const [draft] = useState(() => {
+    try {
+      const raw = JSON.parse(
+        sessionStorage.getItem(draftKey) ??
+          sessionStorage.getItem("kamchatka.draft") ??
+          "null",
+      );
+      if (
+        raw?.id === draftId &&
+        (raw.mode === undefined || raw.mode === mode) &&
+        typeof raw.value === "string"
+      )
+        return raw.value as string;
+    } catch {}
+    return "";
+  });
+  const deck = cards(task.kind === "order" ? task.options : []);
+  const [words, set] = useState<string[]>(() => {
+    if (task.kind !== "order" || !draft) return [];
+    return restoreCards(deck, draft);
+  });
+  const [value, write] = useState(task.kind === "input" ? draft : "");
+  useLayoutEffect(() => {
+    if (task.kind === "choice") return;
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          id: draftId,
+          mode,
+          value: task.kind === "order" ? words.join(" ") : value,
+        }),
+      );
+    } catch {}
+  }, [draftKey, mode, draftId, task.kind, words, value]);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const check = useRef<HTMLButtonElement>(null);
   const target = useRef<string | null>(null);
@@ -68,9 +70,12 @@ export function Exercise({
         }}
       >
         <input
-          aria-label="Глагол"
-          placeholder="Глагол"
+          {...inputProps(task)}
           autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          autoCorrect="off"
+          lang="en"
           value={value}
           onChange={(e) => write(e.target.value)}
         />
@@ -87,19 +92,19 @@ export function Exercise({
             ? words.map((w) => (
                 <button
                   key={w}
-                  aria-label={"Убрать " + w}
+                  aria-label={"Убрать " + deck[Number(w)].label}
                   onClick={() => {
                     target.current = w;
                     set(words.filter((v) => v !== w));
                   }}
                 >
-                  {w} ×
+                  {deck[Number(w)].word} ×
                 </button>
               ))
             : "Нажимай на слова по порядку"}
         </div>
         <div className="row">
-          {task.options.map((w) => (
+          {deck.map(({ id: w, word, label }) => (
             <button
               key={w}
               disabled={words.includes(w)}
@@ -107,19 +112,19 @@ export function Exercise({
                 if (el) buttons.current.set(w, el);
                 else buttons.current.delete(w);
               }}
-              aria-label={"Добавить " + w}
+              aria-label={"Добавить " + label}
               onClick={() => {
                 const selected = [...words, w];
-                const pos = task.options.indexOf(w) + 1;
+                const pos = Number(w) + 1;
+                const ids = deck.map((c) => c.id);
                 target.current =
-                  [
-                    ...task.options.slice(pos),
-                    ...task.options.slice(0, pos),
-                  ].find((word) => !selected.includes(word)) ?? "";
+                  [...ids.slice(pos), ...ids.slice(0, pos)].find(
+                    (word) => !selected.includes(word),
+                  ) ?? "";
                 set(selected);
               }}
             >
-              {w}
+              {word}
             </button>
           ))}
         </div>
@@ -128,7 +133,9 @@ export function Exercise({
           className="primary"
           ref={check}
           disabled={words.length !== task.options.length}
-          onClick={() => submit(words.join(" "))}
+          onClick={() =>
+            submit(words.map((id) => deck[Number(id)].word).join(" "))
+          }
         >
           Проверить
         </button>

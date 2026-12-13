@@ -1,3 +1,4 @@
+import { snapshot } from "./snapshot.mjs";
 import { recoverHistory, regressions, allAssisted } from "./regressions.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -35,10 +36,7 @@ try {
           name,
         );
         if (name)
-          await page.screenshot({
-            path: "screens/" + width + "-" + name + ".png",
-            fullPage: true,
-          });
+          await snapshot(page, "screens/" + width + "-" + name + ".png");
       }
       async function click(name) {
         const b = page.getByRole("button", { name, exact: true });
@@ -154,8 +152,56 @@ try {
         JSON.parse(localStorage.getItem("kamchatka.lesson1.v2")),
       );
       assert.equal(state.original.be.value, assisted ? "is" : "am");
+      assert.deepEqual(state.earned, [assisted ? "retry" : "solo"]);
       await click("Вернуться на главную");
-      await click("Итоги");
+      await see("Мои значки · 2");
+      await see("К повторению · 6");
+      if (assisted) await check("completed");
+      await see("Завершено уроков · 1");
+      await page.getByRole("link", { name: "Повторение", exact: true }).click();
+      await see("Тем для повторения · 6");
+      if (assisted) await check("mistakes");
+      await page.goBack();
+      await see("To Be. Как сказать, где я, и задать вопрос");
+      await page.getByRole("link", { name: "Курс", exact: true }).click();
+      await page.locator(".modules a").first().click();
+      await see("Урок пройден!");
+      if (!assisted) {
+        for (const patch of [
+          { awardLog: ["v1:retry:review"] },
+          { awardLog: [...state.awardLog, "v1:retry:review"] },
+          { priorAwards: ["retry"] },
+          { earned: [] },
+          { original: { ...state.original, be: null } },
+        ]) {
+          await page.evaluate(
+            (data) =>
+              localStorage.setItem(
+                "kamchatka.lesson1.v2",
+                JSON.stringify(data),
+              ),
+            { ...state, ...patch },
+          );
+          for (let i = 0; i < 2; i++) {
+            await page.reload();
+            await page.getByText(/Значок «Всё сама»/).waitFor();
+            assert.equal(
+              await page.getByText(/Работа над ошибками/).count(),
+              0,
+            );
+          }
+        }
+        await click("Пройти урок ещё раз");
+        await page.reload();
+        await see("Как представиться");
+        assert.deepEqual(
+          await page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("kamchatka.lesson1.v2")).earned,
+          ),
+          ["solo"],
+        );
+      }
       assert.deepEqual(errors, []);
       console.log(width, assisted ? "с помощью" : "самостоятельно", "OK");
       await context.close();

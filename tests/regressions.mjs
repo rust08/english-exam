@@ -18,7 +18,7 @@ export async function regressions(browser) {
   await b.addInitScript(() =>
     window.addEventListener("storage", (e) => e.stopImmediatePropagation()),
   );
-  await b.goto(url);
+  await b.goto(url + "/lesson/lesson-01");
   await button(b, "is").waitFor();
   await click(a, "am");
   await click(a, "Дальше");
@@ -46,12 +46,12 @@ export async function regressions(browser) {
       }),
     ),
   );
-  await page.reload();
+  await page.goto(url + "/lesson/lesson-01");
   await click(page, "am");
   await button(page, "Дальше").waitFor();
   assert.equal((await read(page)).answers.article.value, "a");
   await page.evaluate((k) => localStorage.setItem(k, "{"), key);
-  await page.reload();
+  await page.goto(url);
   await button(page, "Начать").waitFor();
   console.log("Sparse v1 and broken JSON OK");
   await page.addInitScript(() => {
@@ -126,7 +126,7 @@ export async function recoverHistory(page) {
   await other.addInitScript(() =>
     window.addEventListener("storage", (e) => e.stopImmediatePropagation()),
   );
-  await other.goto(url);
+  await other.goto(url + "/lesson/lesson-01");
   await other.getByText("I ___ at home.").waitFor();
   await page.evaluate((k) => {
     const state = JSON.parse(localStorage.getItem(k));
