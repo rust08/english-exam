@@ -1,0 +1,147 @@
+import { createRoot } from "react-dom/client";
+import { useEffect } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  NavLink,
+  Link,
+  useLocation,
+} from "react-router-dom";
+import {
+  BookOpen,
+  House,
+  Map,
+  NotebookPen,
+  RefreshCw,
+  Award,
+  Settings2,
+  ShieldCheck,
+  ArrowLeft,
+} from "lucide-react";
+import "@fontsource-variable/nunito/index.css";
+import "./style.css";
+import "./shell.css";
+import { Preferences, usePreferences } from "./preferences";
+import { useProgress } from "./useProgress";
+import { Player } from "./Player";
+import { Today } from "./Today";
+import { Course } from "./Course";
+import { Notes, Note } from "./NotesPage";
+import { Review } from "./Review";
+import { Progress } from "./ProgressPage";
+import { Settings } from "./Settings";
+const nav = [
+  ["/", "Сегодня", House],
+  ["/course", "Курс", Map],
+  ["/notes", "Конспекты", NotebookPen],
+  ["/review", "Повторение", RefreshCw],
+  ["/progress", "Прогресс", Award],
+] as const;
+function App() {
+  const sessions = useProgress();
+  const prefs = usePreferences();
+  const { pathname } = useLocation();
+  const player = pathname.startsWith("/lesson/");
+  const saved = prefs.saved && sessions.every((s) => s.saved);
+  useEffect(() => {
+    document.title =
+      (player
+        ? "Урок"
+        : (nav.find(([path]) => path === pathname)?.[1] ??
+          (pathname === "/settings" ? "Настройки" : "Конспект"))) +
+      " · English КамчатГТУ";
+    window.scrollTo(0, 0);
+    if (!player)
+      document
+        .querySelector<HTMLElement>("main")
+        ?.focus({ preventScroll: true });
+  }, [pathname]);
+  return (
+    <Preferences.Provider value={prefs}>
+      <div
+        className={
+          (player ? "player" : "diary") +
+          (prefs.prefs.reduced ? " reduced" : "")
+        }
+      >
+        <header>
+          <Link className="brand" to="/">
+            <i>
+              <BookOpen />
+            </i>
+            English <small>КамчатГТУ</small>
+          </Link>
+          {player ? (
+            <Link className="back" to="/">
+              <ArrowLeft />
+              Сегодня
+            </Link>
+          ) : (
+            <>
+              <nav aria-label="Разделы">
+                {nav.map(([path, title, Icon]) => (
+                  <NavLink key={path} to={path}>
+                    <Icon />
+                    {title}
+                  </NavLink>
+                ))}
+              </nav>
+              <NavLink className="gear" aria-label="Настройки" to="/settings">
+                <Settings2 />
+              </NavLink>
+            </>
+          )}
+        </header>
+        <main
+          className={player || pathname === "/settings" ? "" : "wide"}
+          tabIndex={-1}
+        >
+          <Routes>
+            <Route path="/" element={<Today sessions={sessions} />} />
+            <Route path="/course" element={<Course sessions={sessions} />} />
+            {sessions.map((s) => (
+              <Route
+                key={s.lesson.id}
+                path={"/lesson/" + s.lesson.id}
+                element={
+                  <Player sessions={sessions} key={s.lesson.id} session={s} />
+                }
+              />
+            ))}
+            <Route path="/notes" element={<Notes />} />
+            <Route path="/notes/:noteId" element={<Note />} />
+            <Route path="/review" element={<Review sessions={sessions} />} />
+            <Route
+              path="/progress"
+              element={<Progress sessions={sessions} />}
+            />
+            <Route path="/settings" element={<Settings />} />
+            <Route
+              path="*"
+              element={
+                <>
+                  <h1>Страница не найдена</h1>
+                  <Link className="back" to="/">
+                    Вернуться на главную
+                  </Link>
+                </>
+              }
+            />
+          </Routes>
+          <footer>
+            <ShieldCheck />
+            {saved
+              ? "Прогресс хранится на этом устройстве"
+              : "Не удалось сохранить прогресс на устройстве"}
+          </footer>
+        </main>
+      </div>
+    </Preferences.Provider>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
+);
