@@ -13,13 +13,17 @@ export function Exam({ session }: { session: Session }) {
   const step = steps[p.index],
     t = step.main;
   const { value, edit, status, isCurrent } = useExamDraft(session);
-  const [confirm, ask] = useState(false);
+  // Another tab can edit the active draft while confirmation is open.
+  const [requested, request] = useState<string | null>(null);
+  const confirm = requested !== null && requested === value;
+  if (requested !== null && !confirm) request(null);
   const sheet = { ...p.sheet, [step.id]: value.trim() };
   const missing = steps.filter((s) => !sheet[s.id]);
   function go(index: number) {
     void change({ sheet, index }, isCurrent);
   }
   function finish() {
+    if (!confirm || missing.length === steps.length) return;
     const answers = Object.fromEntries(
       steps.map((s) => [s.id, { value: sheet[s.id] || "", help: false }]),
     );
@@ -60,7 +64,7 @@ export function Exam({ session }: { session: Session }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!confirm && missing.length < steps.length)
-              p.index + 1 < steps.length ? go(p.index + 1) : ask(true);
+              p.index + 1 < steps.length ? go(p.index + 1) : request(value);
           }}
         >
           <input
@@ -89,7 +93,7 @@ export function Exam({ session }: { session: Session }) {
             повторение.
           </p>
           <div className="row">
-            <button onClick={() => ask(false)}>Вернуться к вопросам</button>
+            <button onClick={() => request(null)}>Вернуться к вопросам</button>
             <button className="primary" onClick={finish}>
               Подтвердить сдачу
             </button>
@@ -127,7 +131,7 @@ export function Exam({ session }: { session: Session }) {
           </div>
           <button
             disabled={missing.length === steps.length}
-            onClick={() => ask(true)}
+            onClick={() => request(value)}
           >
             Сдать тест
           </button>

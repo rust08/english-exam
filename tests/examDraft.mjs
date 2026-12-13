@@ -59,10 +59,23 @@ export async function examDraft(browser, url, webkit) {
   await peer.waitForFunction(
     () => document.querySelector("input")?.value === "do",
   );
+  await click("Сдать тест");
+  await peer.locator("input").fill("");
+  await see("Без ответа · 15");
+  assert.ok(await p.getByText("Сдать тест", { exact: true }).isDisabled());
+  assert.equal(await p.getByText("Подтвердить сдачу").count(), 0);
+  await input().fill("do");
+  await peer.waitForFunction(
+    () => document.querySelector("input")?.value === "do",
+  );
+  await click("Сдать тест");
   await peer.locator("input").fill("does");
   await p.waitForFunction(
     () => document.querySelector("input")?.value === "does",
   );
+  await see("Сдать тест");
+  assert.equal(await p.getByText("Подтвердить сдачу").count(), 0);
+  assert.deepEqual((await read(k)).answers, {});
   await peer.addInitScript(() =>
     window.addEventListener(
       "storage",
