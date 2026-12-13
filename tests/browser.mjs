@@ -162,7 +162,10 @@ try {
       await see("Тем для повторения · 6");
       if (assisted) await check("mistakes");
       await page.goBack();
-      await click("Итоги");
+      await see("To Be. Как сказать, где я, и задать вопрос");
+      await page.getByRole("link", { name: "Курс", exact: true }).click();
+      await page.locator(".modules a").first().click();
+      await see("Урок пройден!");
       if (!assisted) {
         for (const patch of [
           { awardLog: ["v1:retry:review"] },

@@ -19,7 +19,8 @@ export function useProgress() {
     Object.fromEntries(lessons.map((l) => [l.id, load(l)])),
   );
   useEffect(() => {
-    function sync() {
+    function sync(event?: StorageEvent) {
+      if (event?.key?.endsWith(".draft")) return;
       for (const l of lessons) {
         const current = load(l);
         if (current.saved)
@@ -38,7 +39,10 @@ export function useProgress() {
     const { id, storage } = lesson;
     const engine = engines[id];
     const { p, saved } = state[id];
-    async function change(update: Partial<Progress>) {
+    async function change(
+      update: Partial<Progress>,
+      isCurrent?: () => boolean,
+    ) {
       const attempt = { ...p, ...update, revision: p.revision + 1 };
       const next = confirmAwards({
         ...attempt,
@@ -53,6 +57,7 @@ export function useProgress() {
           publish(current, true);
           return;
         }
+        if (isCurrent && !isCurrent()) return;
         localStorage.setItem(storage, JSON.stringify(next));
         publish(next, true);
       }

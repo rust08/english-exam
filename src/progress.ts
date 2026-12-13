@@ -2,6 +2,8 @@ import { steps as firstSteps, type Task } from "./lesson.ts";
 export type Attempt = { value: string; help: boolean };
 type Answers = Record<string, Attempt>;
 export type Progress = {
+  credited?: string[];
+  sheet?: Record<string, string>;
   version: 2;
   revision: number;
   page: "home" | "intro" | "practice" | "clock" | "finish";
@@ -23,10 +25,23 @@ function receipt(id: "solo" | "retry") {
 export function confirmAwards(p: Progress) {
   return { ...p, awardLog: p.earned?.map(receipt) ?? [] };
 }
-export function correct(value: string, answer: string) {
-  return value.trim().toLowerCase() === answer.toLowerCase();
+function normalize(v: string) {
+  return v
+    .trim()
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/ *\.$/, "");
 }
-export function makeEngine(steps: typeof firstSteps) {
+export function correct(value: string, answer: string | Task) {
+  if (typeof answer === "string")
+    return value.trim().toLowerCase() === answer.toLowerCase();
+  if (answer.kind !== "input") return correct(value, answer.answer);
+  return [answer.answer, ...(answer.alternatives ?? [])].some(
+    (a) => normalize(a) === normalize(value),
+  );
+}
+export function makeEngine(steps: import("./types.ts").Step[], exam = false) {
   const ids = steps.map((s) => s.id);
   const initial: Progress = {
     version: 2,
@@ -40,22 +55,44 @@ export function makeEngine(steps: typeof firstSteps) {
     answers: {},
     review: false,
   };
+  // Union of submitted, nonempty main answers. Drafts and retries never earn credit.
+  function credits(p: Progress) {
+    return ids.filter(
+      (id) =>
+        p.credited?.includes(id) ||
+        p.original?.[id]?.value.trim() ||
+        (!p.review && p.page === "finish" && p.answers[id]?.value.trim()),
+    );
+  }
   function results(p: Progress) {
     const done = steps.filter((s) => p.answers[s.id]);
     const missed = done.filter(
-      (s) =>
-        !correct(p.answers[s.id].value, (p.review ? s.extra : s.main).answer),
+      (s) => !correct(p.answers[s.id].value, p.review ? s.extra : s.main),
     );
-    const helped = done.filter(
-      (s) => missed.includes(s) || p.answers[s.id].help,
+    const answered = exam
+      ? done.filter((s) => p.answers[s.id].value.trim())
+      : done;
+    const helped = answered.filter(
+      (s) => p.answers[s.id].help || (!exam && missed.includes(s)),
     );
     return {
-      completed: done.length,
-      points: p.original ? ids.length : p.review ? 0 : done.length,
+      skipped: done.length - answered.length,
+      completed: answered.length,
+      points: exam
+        ? credits(p).length
+        : p.original
+          ? ids.length
+          : p.review
+            ? 0
+            : done.length,
       missed,
       helped,
-      alone: done.filter((s) => !helped.includes(s)),
-      badge: !!p.original || (!p.review && done.length === ids.length),
+      alone: answered.filter((s) => !helped.includes(s) && !missed.includes(s)),
+      badge:
+        !!p.original ||
+        (!p.review &&
+          done.length === ids.length &&
+          (!exam || answered.length > 0)),
     };
   }
   function pending(p: Progress) {
@@ -89,6 +126,7 @@ export function makeEngine(steps: typeof firstSteps) {
     return {
       ...initial,
       revision: p.revision,
+      ...(exam ? { credited: credits(p) } : {}),
       answers: {},
       original:
         p.original ?? (!p.review && results(p).badge ? p.answers : undefined),
@@ -132,7 +170,7 @@ export function makeEngine(steps: typeof firstSteps) {
         extra = raw[key + "-extra"];
       if (!valid(a, review ? s.extra : s.main)) return;
       answers[s.id] = a;
-      if (!review && !correct(a.value, s.main.answer) && valid(extra, s.extra))
+      if (!review && !correct(a.value, s.main) && valid(extra, s.extra))
         answers[s.extra.id] = extra;
     });
     return answers;
@@ -194,7 +232,19 @@ export function makeEngine(steps: typeof firstSteps) {
           earned: savedAwards,
         }
       : {};
-    const fallback: Progress = { ...initial, revision, ...confirmed };
+    const activity = exam
+      ? {
+          credited: ids.filter(
+            (id) => Array.isArray(r.credited) && r.credited.includes(id),
+          ),
+        }
+      : {};
+    const fallback: Progress = {
+      ...initial,
+      revision,
+      ...confirmed,
+      ...activity,
+    };
     if (original)
       Object.assign(fallback, {
         original,
@@ -206,11 +256,13 @@ export function makeEngine(steps: typeof firstSteps) {
     // An empty object is expected at the start of a new attempt.
     if (
       original &&
+      (!exam || review) &&
       Object.keys(r.answers).length !== Object.keys(answers).length
     )
       return fallback;
     const base: Progress = {
       ...initial,
+      ...activity,
       answers,
       original,
       review,
@@ -232,6 +284,35 @@ export function makeEngine(steps: typeof firstSteps) {
       r.index < queue.length
         ? r.index
         : -1;
+    if (exam && !review && r.page === "finish" && missing !== -1) {
+      // Never fill a damaged answer from the key or a previous attempt.
+      return {
+        ...base,
+        page: "practice",
+        index: missing,
+        credited: credits({ ...base, page: "finish" }),
+        answers: {},
+        sheet: Object.fromEntries(
+          Object.entries(answers).map(([id, a]) => [id, a.value]),
+        ),
+      };
+    }
+    if (exam && !review && r.page === "practice") {
+      const sheet: Record<string, string> = {};
+      if (record(r.sheet))
+        for (const s of steps) {
+          const v = r.sheet[s.id];
+          if (typeof v === "string" && valid({ value: v, help: false }, s.main))
+            sheet[s.id] = v;
+        }
+      return {
+        ...base,
+        answers: {},
+        sheet,
+        index: Math.max(cursor, 0),
+        page: "practice",
+      };
+    }
     if (!review && !Object.keys(answers).length && r.page !== "practice")
       return {
         ...base,
@@ -255,7 +336,7 @@ export function makeEngine(steps: typeof firstSteps) {
     const extra =
       !!a &&
       !review &&
-      !correct(a.value, s.main.answer) &&
+      !correct(a.value, s.main) &&
       r.extra === true &&
       cursor === index;
     const page =

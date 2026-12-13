@@ -1,3 +1,5 @@
+import type { Task } from "./types.ts";
+export type { Task } from "./types.ts";
 export const intro = {
   source: "Пособие, тема 1, с. 5–6 и DEV-01",
   title: "Как сказать, кто я и который час",
@@ -42,20 +44,6 @@ export const intro = {
     "It is seven thirty. — Сейчас 7:30. Просто называем время. I get up at seven thirty. — Я встаю в 7:30. Здесь говорим, когда происходит действие, поэтому перед точным временем нужен at.",
   forms: ["I → am", "he / she / it → is", "we / you / they → are"],
 };
-export type Task = {
-  instruction?: string;
-  prompt: string;
-
-  answer: string;
-  why: string;
-  time?: number;
-  audio?: string;
-  repeat?: string;
-} & (
-  | { kind: "choice"; options: string[]; errors: Record<string, string> }
-  | { kind: "order"; options: string[] }
-  | { kind: "input"; label?: string; placeholder?: string }
-);
 const verbs = ["am", "is", "are"],
   articles = ["a", "an", "без артикля"],
   prep = ["at", "on", "to"];
