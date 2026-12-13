@@ -50,8 +50,12 @@ export function Today({ sessions }: { sessions: Session[] }) {
   const current =
     sessions.find((s) => s.p.page !== "home" && s.p.page !== "finish") ??
     sessions.find((s) => s.p.page === "home") ??
-    sessions[0];
+    sessions[sessions.length - 1];
   const { lesson, p, result } = current;
+  const marked =
+    lesson.exam && !p.review
+      ? Object.values(p.sheet ?? {}).filter(Boolean).length
+      : result.completed;
   const done = p.page === "finish";
   const { prefs } = usePrefs();
   const t = totals(sessions);
@@ -112,12 +116,15 @@ export function Today({ sessions }: { sessions: Session[] }) {
                     : "Выполнено шагов"}
               </span>
               <strong>
-                {result.completed} из {p.queue.length}
+                {marked} из {p.queue.length}
               </strong>
             </div>
             <div className="bars">
               {p.queue.map((k) => (
-                <div key={k} className={p.answers[k] ? "filled" : ""} />
+                <div
+                  key={k}
+                  className={p.answers[k] || p.sheet?.[k] ? "filled" : ""}
+                />
               ))}
             </div>
           </>

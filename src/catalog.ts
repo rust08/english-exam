@@ -1,4 +1,5 @@
 import { week } from "./week.ts";
+import { topics, tests, exam } from "./release.ts";
 import { intro, steps } from "./lesson.ts";
 import { makeEngine } from "./progress.ts";
 
@@ -17,9 +18,12 @@ export const lessons: Lesson[] = [
   },
   practice,
   ...week,
+  ...topics,
+  ...tests,
+  exam,
 ];
 export const engines = Object.fromEntries(
-  lessons.map((l) => [l.id, makeEngine(l.steps)]),
+  lessons.map((l) => [l.id, makeEngine(l.steps, l.exam)]),
 );
 
 function unit(
@@ -80,35 +84,41 @@ export const course = [
     "Past Simple",
     "Рассказать о вчерашнем дне и потренировать формы глаголов.",
     "47–57",
+    ["lesson-08"],
   ),
   unit(
     "university",
     "Kamchatka State Technical University",
     "Прочитать текст о КамчатГТУ и подготовить ответы.",
     "58–60",
+    ["lesson-09"],
   ),
   unit(
     "modal",
     "Modal Verbs",
     "Сказать, что можно, нужно и стоит сделать, с can, must и should.",
     "61–70",
+    ["lesson-10"],
   ),
   unit(
     "profession",
     "Choosing a Profession",
     "Разобрать текст о выборе профессии и подготовить пересказ.",
     "92–93",
+    ["lesson-11"],
   ),
   unit(
     "tests",
     "Контрольные тесты",
     "Проверить грамматику на пяти тестах и разобрать трудные места.",
     "71–91",
+    tests.map((t) => t.id),
   ),
   unit(
     "final",
     "Итоговая подготовка",
     "Пройти итоговый тест и повторить темы, где ещё нужна опора.",
     "94–97",
+    ["lesson-17"],
   ),
 ];

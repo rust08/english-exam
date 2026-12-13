@@ -27,6 +27,7 @@ export type Step = {
   id: string;
   topic: string;
   hint: string;
+  note?: string;
   level?: number;
   main: Item;
   extra: Item;
@@ -36,6 +37,8 @@ export interface Lesson {
   storage: string;
   legacy?: string;
   note: string;
+  exam?: boolean;
+  second?: Lesson["oral"];
   oral?: { plan: string; sample: string[]; check: string };
   minutes: number;
   steps: Step[];

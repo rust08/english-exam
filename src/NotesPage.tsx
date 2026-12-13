@@ -49,7 +49,9 @@ export function Note() {
   const navigate = useNavigate();
   if (!note) return <Link to="/notes">К доступным конспектам</Link>;
   const source = lessons.find(
-    (l) => l.id === state?.lessonId && l.note === note.id,
+    (l) =>
+      l.id === state?.lessonId &&
+      (l.note === note.id || l.steps.some((s) => s.note === note.id)),
   );
   const star = `star.${note.id}` as const,
     copied = `copied.${note.id}` as const;

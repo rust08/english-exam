@@ -36,7 +36,8 @@ export function Course({ sessions }: { sessions: Session[] }) {
                   <small>
                     Завершено уроков из доступных · {completed} из{" "}
                     {available.length}.
-                    {!m.contentComplete && " Модуль будет дополнен."}
+                    {!m.contentComplete &&
+                      " Это прогресс по доступным занятиям."}
                   </small>
                   {available.map((session) => {
                     const { lesson, p, result } = session;

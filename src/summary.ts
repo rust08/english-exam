@@ -24,7 +24,13 @@ export function moduleStatus(
 }
 export function lessonStats({ lesson, result, p }: Session) {
   return {
-    main: result.badge ? lesson.steps.length : p.review ? 0 : result.completed,
+    main: lesson.exam
+      ? result.points
+      : result.badge
+        ? lesson.steps.length
+        : p.review
+          ? 0
+          : result.completed,
     total: lesson.steps.length,
     practice:
       p.review || p.original

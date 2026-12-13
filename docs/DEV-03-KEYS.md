@@ -24,7 +24,7 @@
 | 16 | Переведи целиком. Начни с Where.<br>Где они? | Where are they?<br>Where are they | Авторское · с. 4, упр. 8 и с. 6 |
 | 17 | Введи неопределённый артикль.<br>It is ___ university. | a | Авторское · DEV-01 и DEV-03 |
 | 18 | Введи неопределённый артикль.<br>It takes ___ hour. | an | Авторское · DEV-01 и DEV-03 |
-| 19 | Переведи целиком. Назови время через It is или It’s.<br>Сейчас половина девятого. | It is half past eight<br>It is eight thirty<br>It is 8:30<br>It is 08:30<br>It's half past eight<br>It's eight thirty<br>It's 8:30<br>It's 08:30<br>It is half past eight now<br>It is eight thirty now<br>It is 8:30 now<br>It is 08:30 now<br>It's half past eight now<br>It's eight thirty now<br>It's 8:30 now<br>It's 08:30 now | Авторское · DEV-01 и DEV-03 |
+| 19 | Переведи целиком. Назови время через It is или It’s. В этом задании now можно опустить или поставить в конце.<br>Сейчас половина девятого. | It is half past eight<br>It is eight thirty<br>It is 8:30<br>It is 08:30<br>It's half past eight<br>It's eight thirty<br>It's 8:30<br>It's 08:30<br>It is half past eight now<br>It is eight thirty now<br>It is 8:30 now<br>It is 08:30 now<br>It's half past eight now<br>It's eight thirty now<br>It's 8:30 now<br>It's 08:30 now | Авторское · DEV-01 и DEV-03 |
 | 20 | Переведи целиком. Начни с I get up.<br>Я встаю в 8:30. | I get up at half past eight<br>I get up at eight thirty<br>I get up at 8:30<br>I get up at 08:30 | Авторское · DEV-01 и DEV-03 |
 
 ## Дополнительные примеры
@@ -49,5 +49,5 @@
 | 16 | Переведи целиком. Используй Where и Anna.<br>Где Анна? | Where is Anna?<br>Where is Anna<br>Where's Anna?<br>Where's Anna | Авторское · с. 4, упр. 8 и с. 6 |
 | 17 | Введи неопределённый артикль.<br>It is ___ uniform. | a | Авторское · DEV-01 и DEV-03 |
 | 18 | Введи неопределённый артикль.<br>He is ___ honest man. | an | Авторское · DEV-01 и DEV-03 |
-| 19 | Переведи целиком. Назови время через It is или It’s.<br>Сейчас половина седьмого. | It is half past six<br>It is six thirty<br>It is 6:30<br>It is 06:30<br>It's half past six<br>It's six thirty<br>It's 6:30<br>It's 06:30<br>It is half past six now<br>It is six thirty now<br>It is 6:30 now<br>It is 06:30 now<br>It's half past six now<br>It's six thirty now<br>It's 6:30 now<br>It's 06:30 now | Авторское · DEV-01 и DEV-03 |
+| 19 | Переведи целиком. Назови время через It is или It’s. В этом задании now можно опустить или поставить в конце.<br>Сейчас половина седьмого. | It is half past six<br>It is six thirty<br>It is 6:30<br>It is 06:30<br>It's half past six<br>It's six thirty<br>It's 6:30<br>It's 06:30<br>It is half past six now<br>It is six thirty now<br>It is 6:30 now<br>It is 06:30 now<br>It's half past six now<br>It's six thirty now<br>It's 6:30 now<br>It's 06:30 now | Авторское · DEV-01 и DEV-03 |
 | 20 | Переведи целиком. Начни с I get up.<br>Я встаю в 6:30. | I get up at half past six<br>I get up at six thirty<br>I get up at 6:30<br>I get up at 06:30 | Авторское · DEV-01 и DEV-03 |
