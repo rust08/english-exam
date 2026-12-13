@@ -122,7 +122,7 @@ const past = lesson(
     pair(
       "past-we",
       "Несколько человек",
-      "We, they и you требуют were.",
+      "В Past Simple с we, they и you ставим were.",
       task(
         "They ___ late.",
         "were",
@@ -244,11 +244,15 @@ const past = lesson(
       "Повторение · наличие",
       "Число предметов определяет форму was или were.",
       task(
-        "There ___ two books here yesterday.",
+        "There ___ two books here yesterday. (be)",
         "were",
         "Две книги — there were.",
       ),
-      task("There ___ a desk here yesterday.", "was", "Один стол — there was."),
+      task(
+        "There ___ a desk here yesterday. (be)",
+        "was",
+        "Один стол — there was.",
+      ),
       "there",
     ),
   ],
@@ -303,12 +307,15 @@ const uni = lesson(
         "University — университет.",
         "industry|university",
       ),
-      task(
-        "Лаборатория",
-        "laboratory",
-        "Laboratory — лаборатория.",
-        "laboratory|library",
-      ),
+      {
+        ...task(
+          "Лаборатория",
+          "laboratory",
+          "Laboratory — лаборатория.",
+          "laboratory|library",
+        ),
+        hint: "В этом месте проводят опыты. Не перепутай его с библиотекой.",
+      },
     ),
     pair(
       "uni-city",
@@ -359,13 +366,16 @@ const uni = lesson(
         "",
         campus,
       ),
-      task(
-        "There are six academic ___.",
-        "buildings",
-        "Buildings — здания.",
-        "",
-        campus,
-      ),
+      {
+        ...task(
+          "There are six academic ___.",
+          "buildings",
+          "Buildings — здания.",
+          "",
+          campus,
+        ),
+        hint: "После academic найди слово, которое означает «корпуса».",
+      },
     ),
     pair(
       "uni-labs",
@@ -378,13 +388,16 @@ const uni = lesson(
         "",
         campus,
       ),
-      task(
-        "There are ___ thirty laboratories. (Более, два слова из текста)",
-        "more than",
-        "More than — более.",
-        "",
-        campus,
-      ),
+      {
+        ...task(
+          "There are ___ thirty laboratories. (Более, два слова из текста)",
+          "more than",
+          "More than — более.",
+          "",
+          campus,
+        ),
+        hint: "Найди два слова перед числом thirty.",
+      },
     ),
     pair(
       "uni-publish",
@@ -531,8 +544,16 @@ const modal = lesson(
       "modal-want",
       "Желание",
       "После want перед действием нужна частица.",
-      task("I want ___ go.", "to", "Want to go — хотеть пойти."),
-      task("They want ___ study.", "to", "Want to study — хотеть учиться."),
+      task(
+        "I want ___ go. (Вставь частицу перед глаголом)",
+        "to",
+        "Want to go — хотеть пойти.",
+      ),
+      task(
+        "They want ___ study. (Вставь частицу перед глаголом)",
+        "to",
+        "Want to study — хотеть учиться.",
+      ),
     ),
     pair(
       "modal-ask",
@@ -583,8 +604,16 @@ const modal = lesson(
       "modal-usual",
       "Повторение · обычное действие",
       "Без can в настоящем времени после he или she нужно окончание.",
-      task("She ___ every day. (swim)", "swims", "She swims, но she can swim."),
-      task("He ___ every day. (read)", "reads", "He reads, но he can read."),
+      task(
+        "She ___ every day. (swim, Present Simple)",
+        "swims",
+        "She swims, но she can swim.",
+      ),
+      task(
+        "He ___ every day. (read, Present Simple)",
+        "reads",
+        "He reads, но he can read.",
+      ),
       "present",
     ),
     pair(
@@ -684,13 +713,16 @@ const job = lesson(
         "Education|Sleep",
         learn,
       ),
-      task(
-        "Where else can you learn?",
-        "Outside school",
-        "Учиться можно и вне школы.",
-        "Only at school|Outside school",
-        learn,
-      ),
+      {
+        ...task(
+          "Where else can you learn?",
+          "Outside school",
+          "Учиться можно и вне школы.",
+          "Only at school|Outside school",
+          learn,
+        ),
+        hint: "Where спрашивает о месте. Найди в тексте, где ещё можно учиться.",
+      },
     ),
     pair(
       "job-help",
@@ -805,24 +837,25 @@ const job = lesson(
 export const topics = [past, uni, modal, job];
 // The row key is stable even if the printed exercises change order.
 type Row = [
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-  string?,
-  string?,
+  id: string,
+  topic: string,
+  hint: string,
+  why: string | [string, string],
+  prompt: string,
+  answer: string,
+  extra: string,
+  extraAnswer: string,
+  options?: string,
+  note?: string,
 ];
 function drills(prefix: string, rows: Row[]): Step[] {
-  return rows.map(([id, topic, hint, q, a, r, b, options, note]) =>
+  return rows.map(([id, topic, hint, why, q, a, r, b, options, note]) =>
     pair(
       prefix + "-" + id,
       topic,
       hint,
-      task(q, a, hint, options),
-      task(r, b, hint, options),
+      task(q, a, typeof why === "string" ? why : why[0], options),
+      task(r, b, typeof why === "string" ? why : why[1], options),
       note,
     ),
   );
@@ -863,6 +896,7 @@ export const tests = [
       [
         "house",
         "Известный дом",
+        "Понятно ли обоим собеседникам, о каком предмете речь?",
         "Уточнение указывает на конкретный предмет.",
         "This is ___ house that Jack built. (Тот самый дом)",
         "the",
@@ -873,15 +907,17 @@ export const tests = [
       [
         "first",
         "Порядковое число",
-        "Перед порядковым числом в такой фразе ставим the.",
-        "What is ___ first month of the year?",
+        "Подумай, сколько таких месяцев или дней в указанном периоде.",
+        "Первый месяц года и последний день недели определены однозначно, поэтому ставим the.",
+        "Вставь артикль. What is ___ first month of the year?",
         "the",
-        "What is ___ last day of the week?",
+        "Вставь артикль. What is ___ last day of the week?",
         "the",
       ],
       [
         "milk",
         "Общее значение",
+        "Речь обо всём веществе или об одной порции?",
         "Вещество вообще — без артикля.",
         "In general, ___ milk is good for you.",
         "—",
@@ -892,15 +928,17 @@ export const tests = [
       [
         "lesson",
         "Знакомый урок",
-        "Имеется в виду только что названный урок или текст.",
-        "Have you understood ___ lesson? (Этот урок)",
+        "Собеседники уже знают, что именно нужно было понять.",
+        "Собеседники знают, о каком уроке или тексте речь. Ставим the.",
+        "Вставь артикль. Have you understood ___ lesson? (Этот урок)",
         "the",
-        "Have you understood ___ text? (Этот текст)",
+        "Вставь артикль. Have you understood ___ text? (Этот текст)",
         "the",
       ],
       [
         "animal",
         "Первый звук",
+        "Прислушайся к первому звуку сразу после пропуска.",
         "Если первое слово начинается с гласного звука, выбирай an.",
         "A dolphin is ___ intelligent animal. (a/an)",
         "an",
@@ -910,10 +948,11 @@ export const tests = [
       [
         "pass",
         "Конкретный предмет",
-        "Просим передать конкретный предмет со стола.",
-        "Pass me ___ milk, please. (Это молоко)",
+        "Представь, что вы сидите за одним столом и видите предмет.",
+        "Просим передать конкретное молоко или соль со стола. Нужен the.",
+        "Вставь артикль. Pass me ___ milk, please. (Это молоко)",
         "the",
-        "Pass me ___ salt, please. (Эту соль)",
+        "Вставь артикль. Pass me ___ salt, please. (Эту соль)",
         "the",
       ],
     ],
@@ -930,7 +969,8 @@ export const tests = [
       [
         "people",
         "Люди",
-        "People — множественное число.",
+        "Посмотри на число перед people.",
+        "People здесь означает «люди». Это множественное число, поэтому нужно are.",
         "There ___ five people in my family.",
         "are",
         "There ___ two people here.",
@@ -940,6 +980,7 @@ export const tests = [
       [
         "mail",
         "Почта",
+        "Much подсказывает, можно ли посчитать то, о чём спрашивают.",
         "Mail и water неисчисляемые. Нужна форма единственного числа.",
         "___ there much mail on the desk?",
         "Is",
@@ -950,37 +991,41 @@ export const tests = [
       [
         "contracts",
         "Отрицание",
-        "После no существительное во множественном числе.",
-        "There ___ no contracts on the desk.",
+        "Не останавливайся на no. Посмотри на окончание существительного.",
+        "Contracts и letters стоят во множественном числе. Даже с no нужна форма are.",
+        "There ___ no contracts on the desk. (be, Present Simple)",
         "are",
-        "There ___ no letters here.",
+        "There ___ no letters here. (be, Present Simple)",
         "are",
       ],
       [
         "equipment",
         "Оборудование",
+        "Можно ли по-английски посчитать это слово поштучно?",
         "Equipment и furniture в английском неисчисляемые.",
-        "There ___ much new equipment at the plant.",
+        "There ___ much new equipment at the plant. (be, Present Simple)",
         "is",
-        "There ___ some furniture here.",
+        "There ___ some furniture here. (be, Present Simple)",
         "is",
       ],
       [
         "flight",
         "Один рейс",
+        "Обрати внимание на артикль перед названием транспорта.",
         "A обозначает один предмет. Начни вопрос с is.",
-        "___ there a flight to Paris?",
+        "___ there a flight to Paris? (be, Present Simple)",
         "Is",
-        "___ there a bus to town?",
+        "___ there a bus to town? (be, Present Simple)",
         "Is",
       ],
       [
         "nobody",
         "Никого",
+        "Вспомни, как согласуются слова с окончаниями -body и -thing.",
         "Nobody и nothing требуют единственного числа.",
-        "There ___ nobody here now.",
+        "There ___ nobody here now. (be, Present Simple)",
         "is",
-        "There ___ nothing in the bag.",
+        "There ___ nothing in the bag. (be, Present Simple)",
         "is",
       ],
     ],
@@ -997,7 +1042,11 @@ export const tests = [
       [
         "simon",
         "Кто",
-        "Simon заменяем местоимением he в роли подлежащего.",
+        "Имя нужно заменить словом, которое отвечает на вопрос «кто?».",
+        [
+          "Simon выполняет роль подлежащего. Заменяем его на he.",
+          "Max — тот, о ком мы говорим. Вместо имени ставим he. Получается He is at home.",
+        ],
         "Where’s Simon? ___ is in the kitchen.",
         "He",
         "Where’s Max? ___ is at home.",
@@ -1007,7 +1056,11 @@ export const tests = [
       [
         "letter",
         "Кому",
-        "После to нужна объектная форма she.",
+        "Поставь вопрос от глагола. Кому адресованы слова?",
+        [
+          "После to отвечаем на вопрос «кому?». She → her. I wrote to her — я написала ей.",
+          "После to нужна форма her вместо she. I spoke to her — я поговорила с ней.",
+        ],
         "I wrote to ___. (she)",
         "her",
         "I spoke to ___. (she)",
@@ -1016,6 +1069,7 @@ export const tests = [
       [
         "asked",
         "Они",
+        "Кто совершает действие?",
         "В начале предложения нужно подлежащее.",
         "___ asked me to help. (они)",
         "They",
@@ -1026,6 +1080,7 @@ export const tests = [
       [
         "saw",
         "Кого",
+        "Кого я вижу или знаю?",
         "Для he после действия используй him.",
         "I saw ___ this morning. (he)",
         "him",
@@ -1035,6 +1090,7 @@ export const tests = [
       [
         "peter",
         "Мы с другом",
+        "Попробуй временно убрать имя и and. Какая форма останется перед глаголом?",
         "В роли подлежащего форма «я» — I.",
         "Peter and ___ are going out. (я)",
         "I",
@@ -1044,10 +1100,11 @@ export const tests = [
       [
         "keys",
         "Предметы",
+        "Замени несколько вещей одним местоимением. Что я положила?",
         "Несколько предметов после действия заменяются на them.",
-        "Where are the keys? I put ___ on the table.",
+        "Where are the keys? I put ___ on the table. (местоимение вместо keys)",
         "them",
-        "Where are the books? I put ___ here.",
+        "Where are the books? I put ___ here. (местоимение вместо books)",
         "them",
       ],
     ],
@@ -1064,6 +1121,7 @@ export const tests = [
       [
         "cv",
         "Возможность",
+        "Какое слово выражает разрешение?",
         "Can означает «можно».",
         "You ___ send your resume. (Можно)",
         "can",
@@ -1074,6 +1132,7 @@ export const tests = [
       [
         "ban",
         "Запрет",
+        "Нужно выразить строгий запрет. Отрицание уже стоит после пропуска.",
         "Запрет выражает must not.",
         "You ___ not start without a resume. (Запрещено)",
         "must",
@@ -1084,15 +1143,17 @@ export const tests = [
       [
         "has",
         "Необходимость",
+        "Посмотри, кто выполняет действие. Меняется ли have?",
         "С he и she в настоящем используется has to.",
-        "He ___ to get up early. (have)",
+        "He ___ to get up early. (have, Present Simple)",
         "has",
-        "She ___ to work. (have)",
+        "She ___ to work. (have, Present Simple)",
         "has",
       ],
       [
         "travel",
         "Вопрос",
+        "Вопрос уже начинается со вспомогательного глагола.",
         "После do ставим начальную форму have.",
         "Do you ___ to travel? (have)",
         "have",
@@ -1102,6 +1163,7 @@ export const tests = [
       [
         "explain",
         "Рекомендация",
+        "Сравни совет и обязательное требование.",
         "Should означает «следует».",
         "It ___ be explained. (Следует, should или must)",
         "should",
@@ -1111,6 +1173,7 @@ export const tests = [
       [
         "pay",
         "Невозможность",
+        "Действие было невозможно в прошлом. Можно использовать сокращение.",
         "Could not — не мог в прошлом.",
         "The company ___ pay yesterday. (Не могла, could + not)",
         "could not|couldn't",
@@ -1131,7 +1194,11 @@ export const tests = [
       [
         "answer",
         "Вчера",
-        "Last указывает на прошлое. К answer добавь -ed.",
+        "Найди слова, которые показывают, когда это произошло.",
+        [
+          "Last lesson — на прошлом занятии. К answer добавляем -ed.",
+          "Yesterday означает «вчера». В прошедшем времени answer становится answered.",
+        ],
         "He ___ the questions last lesson.",
         "answered",
         "She ___ yesterday.",
@@ -1141,6 +1208,7 @@ export const tests = [
       [
         "future",
         "Будущее",
+        "Вспомни, меняется ли форма глагола после will.",
         "Для прогноза используй will и начальную форму.",
         "She ___ English next year. (will + learn)",
         "will learn",
@@ -1150,7 +1218,8 @@ export const tests = [
       [
         "homework",
         "Привычка",
-        "С I и we в настоящем нужна форма do.",
+        "Как часто это происходит? Нужна ли здесь форма с окончанием -s?",
+        "С I и we в Present Simple нужна форма do.",
         "I ___ my homework every day.",
         "do",
         "We ___ our homework every day.",
@@ -1160,6 +1229,7 @@ export const tests = [
       [
         "draw",
         "Рисунок",
+        "Вспомни вторую форму draw.",
         "Draw — неправильный глагол. В прошлом drew.",
         "I ___ a cat yesterday. (draw)",
         "drew",
@@ -1169,6 +1239,7 @@ export const tests = [
       [
         "saw",
         "Фильм",
+        "Вспомни вторую форму see.",
         "У see форма прошлого времени saw.",
         "Last year I ___ this film. (see)",
         "saw",
@@ -1178,6 +1249,7 @@ export const tests = [
       [
         "meet",
         "Встреча",
+        "Как меняется гласный звук в прошедшем времени meet?",
         "В прошедшем времени meet становится met.",
         "They ___ last year. (meet)",
         "met",
@@ -1191,7 +1263,8 @@ const finalRows: Row[] = [
   [
     "leaves",
     "Привычки",
-    "После имени одного человека в настоящем ставь -s.",
+    "Every day указывает на привычку. Сколько человек выполняет действие?",
+    "В Present Simple в утвердительной фразе с he или she к leave добавляем -s.",
     "Dick ___ home at 8:30 every day.",
     "leaves",
     "Eva ___ at seven every day.",
@@ -1202,6 +1275,7 @@ const finalRows: Row[] = [
   [
     "usa",
     "География",
+    "Вспомни, на каком материке находится эта страна.",
     "США и Канада находятся в Северной Америке.",
     "The USA is in ___.",
     "North America",
@@ -1213,10 +1287,11 @@ const finalRows: Row[] = [
   [
     "where",
     "Вопросы",
+    "Это вопрос о привычном действии. Посмотри на подлежащее.",
     "С you и they в вопросе о действии нужен do.",
-    "Where ___ you study English?",
+    "Where ___ you study English? (Present Simple, вспомогательный глагол)",
     "do",
-    "Where ___ they live?",
+    "Where ___ they live? (Present Simple, вспомогательный глагол)",
     "do",
     "",
     "present",
@@ -1224,6 +1299,7 @@ const finalRows: Row[] = [
   [
     "many",
     "Количество",
+    "Можно ли посчитать этих людей или эти предметы по одному?",
     "С исчисляемыми во множественном числе выбирай many.",
     "How ___ people are here?",
     "many",
@@ -1235,6 +1311,7 @@ const finalRows: Row[] = [
   [
     "did",
     "Прошлое",
+    "Найди указание на прошлое. Вспомни, с чего начинается общий вопрос.",
     "Вопрос в прошлом с обычным глаголом начинается с did.",
     "___ you read Hamlet last week? (do)",
     "Did",
@@ -1246,6 +1323,7 @@ const finalRows: Row[] = [
   [
     "get",
     "Прошлое",
+    "Время уже передано вспомогательным глаголом.",
     "После did глагол возвращается к начальной форме.",
     "When did you ___ home? (get)",
     "get",
@@ -1257,7 +1335,8 @@ const finalRows: Row[] = [
   [
     "be",
     "Прошлое",
-    "You и they требуют were.",
+    "Определи время и число для глагола be.",
+    "В Past Simple с you и they ставим were.",
     "___ you in Paris five years ago? (be)",
     "Were",
     "___ they here yesterday? (be)",
@@ -1268,6 +1347,7 @@ const finalRows: Row[] = [
   [
     "must",
     "Модальные",
+    "Нужно выразить строгий запрет. Подойдёт и сокращение.",
     "Mustn’t — запрет.",
     "Children ___ play with matches. (Запрещено, must)",
     "mustn't|must not",
@@ -1279,7 +1359,11 @@ const finalRows: Row[] = [
   [
     "museum",
     "География",
-    "Британский музей расположен в столице Великобритании.",
+    "Вспомни город, где находится Букингемский дворец.",
+    [
+      "Британский музей находится в Лондоне.",
+      "Столица Англии — Лондон. По-английски London.",
+    ],
     "The British Museum is in ___.",
     "London",
     "The capital of England is ___.",
@@ -1290,6 +1374,7 @@ const finalRows: Row[] = [
   [
     "our",
     "Местоимения",
+    "Нужна форма «наш» перед названием человека или предмета.",
     "Перед существительным нужна форма our.",
     "This is ___ teacher. (наш)",
     "our",
@@ -1301,10 +1386,11 @@ const finalRows: Row[] = [
   [
     "best",
     "Степени сравнения",
-    "У good превосходная степень best.",
-    "Peter is the ___ student in his class. (good)",
+    "Вспомни особую форму good для высшей степени сравнения.",
+    "Превосходная степень good — best. Артикль the уже стоит перед пропуском.",
+    "Peter is the ___ student in his class. (good, превосходная степень)",
     "best",
-    "This is the ___ day. (good)",
+    "This is the ___ day. (good, превосходная степень)",
     "best",
     "",
     "pronouns",
@@ -1312,10 +1398,14 @@ const finalRows: Row[] = [
   [
     "time",
     "Время",
-    "Перед точным временем нужен at.",
-    "I finish work ___ 5:30 p.m.",
+    "Выбери предлог для конкретного момента дня.",
+    [
+      "Для точного времени используем at. At 5:30 p.m. — в половине шестого вечера.",
+      "At noon означает «в полдень». Для точного момента нужен at.",
+    ],
+    "I finish work ___ 5:30 p.m. (Ровно в 17:30, один предлог)",
     "at",
-    "I start work ___ noon.",
+    "I start work ___ noon. (Ровно в полдень, один предлог)",
     "at",
     "",
     "day",
@@ -1323,6 +1413,7 @@ const finalRows: Row[] = [
   [
     "ago",
     "Прошлое",
+    "Слово отсчитывает время назад от сегодняшнего дня.",
     "Ago после периода означает «назад».",
     "They got married a month ___. (назад)",
     "ago",
@@ -1334,6 +1425,7 @@ const finalRows: Row[] = [
   [
     "there",
     "Наличие",
+    "Посмотри на количество предметов после пропуска.",
     "Несколько предметов — there are.",
     "There ___ three desks in the classroom.",
     "are",
@@ -1345,6 +1437,7 @@ const finalRows: Row[] = [
   [
     "sad",
     "Состояние",
+    "Выбери форму be для собеседника в настоящем времени.",
     "Перед признаком с you нужен are.",
     "Why ___ you so sad? (be, сейчас)",
     "are",

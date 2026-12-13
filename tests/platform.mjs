@@ -1,3 +1,4 @@
+import { examDraft } from "./examDraft.mjs";
 import { examRevision } from "./examRevision.mjs";
 import { releaseTest } from "./release.mjs";
 import { weekRevision } from "./weekRevision.mjs";
@@ -58,6 +59,7 @@ async function layout(page, name, width) {
 }
 try {
   await examRevision(browser, url);
+  await examDraft(browser, url, useWebkit);
   await releaseTest(browser, url, useWebkit);
   await weekRevision(browser, url, useWebkit);
   await weekTest(browser, url, useWebkit);

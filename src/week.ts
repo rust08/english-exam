@@ -297,12 +297,12 @@ const self = lesson(
       clock,
       "Если отвечаем на вопрос «во сколько?», перед временем нужен предлог.",
       write(
-        "I start work ___ 9:30.",
+        "I start work ___ 9:30. (Ровно в 9:30)",
         "at",
         "Я начинаю работу в половине десятого. Точное время действия требует at.",
       ),
       write(
-        "I finish work ___ 5:30.",
+        "I finish work ___ 5:30. (Ровно в 5:30)",
         "at",
         "Я заканчиваю работу в половине шестого. Ставим at.",
       ),
@@ -522,11 +522,11 @@ const room = lesson(
         "Встречаемся у двери в шесть. Оба раза нужен at.",
       ),
       {
-        hint: "Можно указать точку встречи с at или сказать «рядом» с by.",
+        hint: "Можно указать точку встречи с at или сказать «рядом» с by или near.",
         ...write(
-          "We meet ___ the gate at noon. (У ворот)",
-          "at|by",
-          "At the gate обозначает точку встречи. By the gate означает «рядом с воротами».",
+          "We meet ___ the gate at noon. (У ворот, одним предлогом)",
+          "at|by|near",
+          "At the gate обозначает точку встречи. By the gate и near the gate означают «рядом с воротами».",
         ),
       },
     ),
@@ -572,7 +572,7 @@ const friend = lesson(
       "friend-kind",
       "Доброта",
       words,
-      "Подумай о человеке, который заботится о других.",
+      "Подумай о доброте или дружелюбии. Оба слова описывают отношение к другим людям.",
       choose(
         "Как сказать «добрый»?",
         "kind",
@@ -590,7 +590,7 @@ const friend = lesson(
       "friend-trust",
       "Доверие",
       words,
-      "Какое качество помогает доверять другу? Подумай о правде и обещаниях.",
+      "Какое качество помогает доверять другу? Подумай о честности и ответственности.",
       choose(
         "Он говорит правду. He is ___.",
         "honest",
@@ -744,12 +744,12 @@ const friend = lesson(
       there,
       "Проверь число существительного после пропуска.",
       write(
-        "There ___ two photos of my friend on the wall.",
+        "There ___ two photos of my friend on the wall. (be, сейчас)",
         "are",
         "На стене две фотографии друга. Two photos требуют are.",
       ),
       write(
-        "There ___ a photo of us on the shelf.",
+        "There ___ a photo of us on the shelf. (be, сейчас)",
         "is",
         "На полке одна наша фотография. A photo требует is.",
       ),
@@ -847,12 +847,12 @@ const present = lesson(
       simple,
       "Если перед y согласная, замени y на i и добавь es.",
       write(
-        "Eva ___ English. (study)",
+        "Eva ___ English. (study) (Present Simple)",
         "studies",
         "Перед y стоит d. Study превращается в studies.",
       ),
       write(
-        "My brother ___ to cook. (try)",
+        "My brother ___ to cook. (try) (Present Simple)",
         "tries",
         "Перед y стоит r. Try превращается в tries.",
       ),
@@ -917,12 +917,12 @@ const present = lesson(
       simple,
       "It, как he и she, требует окончания в утверждении.",
       write(
-        "It ___ a lot here. (rain)",
+        "It ___ a lot here. (rain) (Present Simple)",
         "rains",
         "Здесь часто идут дожди. It rains — идёт дождь.",
       ),
       write(
-        "It ___ here in winter. (snow)",
+        "It ___ here in winter. (snow) (Present Simple)",
         "snows",
         "Здесь зимой идёт снег. С it получается snows.",
       ),
@@ -1181,12 +1181,12 @@ const day = lesson(
       there + " и с. 45",
       "Найди число занятий. Подбери is или are.",
       write(
-        "There ___ three lectures today.",
+        "There ___ three lectures today. (be, Present Simple)",
         "are",
         "Сегодня три лекции. Three lectures — множественное число.",
       ),
       write(
-        "There ___ a long break at noon.",
+        "There ___ a long break at noon. (be, Present Simple)",
         "is",
         "В полдень один длинный перерыв. A break требует is.",
       ),

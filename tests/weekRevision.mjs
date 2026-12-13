@@ -9,6 +9,7 @@ export async function weekRevision(browser, url, webkit) {
   const input = page.locator("input");
   const submit = async (value) => {
     await input.fill(value);
+    assert.equal(await input.inputValue(), value);
     await input.press("Enter");
     await page.locator(".feedback").waitFor();
   };

@@ -1,3 +1,4 @@
+import { useExamDraft } from "./useExamDraft";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { correct } from "./progress";
@@ -7,36 +8,34 @@ export function Exam({ session }: { session: Session }) {
   const {
     p,
     change,
-    lesson: { steps, storage },
+    lesson: { steps },
   } = session;
   const step = steps[p.index],
     t = step.main;
-  const key = storage + ".draft",
-    id = step.id + "." + p.revision;
-  const [value, set] = useState<string>(() => {
-    try {
-      const d = JSON.parse(sessionStorage.getItem(key) || "null");
-      if (d?.id === id && typeof d.value === "string" && t.kind === "input")
-        return d.value;
-    } catch {}
-    return p.sheet?.[step.id] ?? "";
-  });
-  const [confirm, ask] = useState(false);
+  const { value, edit, status, isCurrent } = useExamDraft(session);
+  // Another tab can edit the active draft while confirmation is open.
+  const [requested, request] = useState<string | null>(null);
+  const confirm = requested !== null && requested === value;
+  if (requested !== null && !confirm) request(null);
   const sheet = { ...p.sheet, [step.id]: value.trim() };
   const missing = steps.filter((s) => !sheet[s.id]);
   function go(index: number) {
-    void change({ sheet, index });
+    void change({ sheet, index }, isCurrent);
   }
   function finish() {
+    if (!confirm || missing.length === steps.length) return;
     const answers = Object.fromEntries(
       steps.map((s) => [s.id, { value: sheet[s.id] || "", help: false }]),
     );
-    void change({
-      page: "finish",
-      answers,
-      sheet: undefined,
-      index: steps.length - 1,
-    });
+    void change(
+      {
+        page: "finish",
+        answers,
+        sheet: undefined,
+        index: steps.length - 1,
+      },
+      isCurrent,
+    );
   }
   return (
     <>
@@ -53,7 +52,6 @@ export function Exam({ session }: { session: Session }) {
               aria-pressed={o === value}
               className={o === value ? "primary" : ""}
               onClick={() => {
-                set(o);
                 void change({ sheet: { ...sheet, [step.id]: o } });
               }}
             >
@@ -66,7 +64,7 @@ export function Exam({ session }: { session: Session }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!confirm && missing.length < steps.length)
-              p.index + 1 < steps.length ? go(p.index + 1) : ask(true);
+              p.index + 1 < steps.length ? go(p.index + 1) : request(value);
           }}
         >
           <input
@@ -77,18 +75,17 @@ export function Exam({ session }: { session: Session }) {
             spellCheck={false}
             disabled={confirm}
             value={value}
-            onChange={(e) => {
-              set(e.target.value);
-              try {
-                sessionStorage.setItem(
-                  key,
-                  JSON.stringify({ id, value: e.target.value }),
-                );
-              } catch {}
-            }}
+            onChange={(e) => edit(e.target.value)}
           />
         </form>
       )}
+      <small role="status" aria-live="polite">
+        {status === "saved" && "Сохранено"}
+        {status === "failed" &&
+          "Не удалось сохранить. Можно продолжать, но при закрытии или обновлении страницы ввод может потеряться."}
+        {status === "stale" &&
+          "Тест изменён в другой вкладке. Обнови страницу."}
+      </small>
       {confirm ? (
         <section className="block">
           <p>
@@ -96,7 +93,7 @@ export function Exam({ session }: { session: Session }) {
             повторение.
           </p>
           <div className="row">
-            <button onClick={() => ask(false)}>Вернуться к вопросам</button>
+            <button onClick={() => request(null)}>Вернуться к вопросам</button>
             <button className="primary" onClick={finish}>
               Подтвердить сдачу
             </button>
@@ -134,7 +131,7 @@ export function Exam({ session }: { session: Session }) {
           </div>
           <button
             disabled={missing.length === steps.length}
-            onClick={() => ask(true)}
+            onClick={() => request(value)}
           >
             Сдать тест
           </button>
