@@ -37,7 +37,7 @@ export function explain(task: Task, value: string) {
           target +
           ".",
       );
-    else if (!recognized && /\b(?:thirty|half past)\.?$/.test(text))
+    else if (!recognized && /\b(?:thirty|half past)(?: now)?\.?$/.test(text))
       messages.push("Укажи час вместе с минутами.");
     const at = /\bat\b/.test(text);
     if (!task.action && at)
