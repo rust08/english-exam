@@ -1,6 +1,6 @@
 # DEV-05 · Ключи и покрытие пособия
 
-Все новые вопросы, тексты и примеры — авторские адаптации. Выборка охватывает темы, без дословного воспроизведения всего банка. Цифры об университете относятся к учебному тексту. Указаны страницы печатного пособия. Ссылки ведут к сканам в репозитории.
+Все новые вопросы, тексты и примеры — авторские адаптации. Выборка охватывает темы, без дословного воспроизведения всего банка. Цифры об университете относятся к учебному тексту. Указаны номера файлов сканов. Если условие начинается внизу кадра, ссылка может указывать на него, даже когда варианты ответа видны на следующем кадре. Ссылки ведут к сканам в репозитории.
 
 | Раздел | Страницы | Уроки | Основные шаги |
 |---|---|---|---|
@@ -18,22 +18,28 @@
 
 Предыдущие 76 шагов — [урок 01](src/lesson.ts), [урок 02](DEV-03-KEYS.md), [уроки 03–07](DEV-04-KEYS.md). Дальше перечислены 85 новых пар. Для полей ввода несущественны регистр, лишние пробелы, вид апострофа и одна точка в конце. Прочерк означает отсутствие артикля.
 
+## Как читать привязки
+
+Короткие фразы из тестов могут совпадать с оригиналом. В таблице отмечена опора для упражнения, а не обещание дословного цитирования. Формулировки, ограничители, отвлекающие ответы и дополнительные примеры адаптированы. Например, test1-animal проверяет артикль перед другой группой слов, а test5-draw меняет объект рисунка. Для test3-peter и test5-meet начало видно на кадр раньше полного набора вариантов.
+
+В итоговой тренировке final-where опирается на №3 и №15, final-many — №8 и №24, final-museum — №19 и №39 на [с. 96](materials/Курс%20по%20английскому/Страницы/p096.jpg). Вопрос о столице Англии относится к дополнительному примеру. В уроках 08–11 опора может быть тематической. Правило об артикле перед university в uni-article, сопоставление want to и can в modal-want, отрицание обязанности в modal-free и примеры с профессиями — авторские пояснения и закрепление.
+
 ## Past Simple · вчера
 
 Авторская адаптация · выборочно, с. 47–57 · lesson-08
 
 | ID и опорная страница | Основной пример | Ответы | Другой пример | Ответы |
 |---|---|---|---|---|
-| past-be · [47](materials/Курс%20по%20английскому/Страницы/p047.jpg) | She … at home yesterday. | was | I … tired last night. | was |
-| past-we · [47](materials/Курс%20по%20английскому/Страницы/p047.jpg) | They … late. | were | We … busy. | were |
+| past-be · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | She … at home yesterday. | was | I … tired last night. | was |
+| past-we · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | They … late. | were | We … busy. | were |
 | past-ed · [48](materials/Курс%20по%20английскому/Страницы/p048.jpg) | I … last Sunday. (work) | worked | She … yesterday. (play) | played |
 | past-go · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | We … home yesterday. (go) | went | I … him yesterday. (see) | saw |
 | past-did · [50](materials/Курс%20по%20английскому/Страницы/p050.jpg) | Задай общий вопрос. She went home. | Did she go home?<br>Did she go home | Задай общий вопрос. He saw Anna. | Did he see Anna?<br>Did he see Anna |
 | past-no · [50](materials/Курс%20по%20английскому/Страницы/p050.jpg) | Напиши отрицание. I worked. | I didn't work<br>I did not work | Напиши отрицание. We went home. | We didn't go home<br>We did not go home |
-| past-was · [47](materials/Курс%20по%20английскому/Страницы/p047.jpg) | Задай общий вопрос. He was busy. | Was he busy?<br>Was he busy | Задай общий вопрос. They were ready. | Were they ready?<br>Were they ready |
+| past-was · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | Задай общий вопрос. He was busy. | Was he busy?<br>Was he busy | Задай общий вопрос. They were ready. | Were they ready?<br>Were they ready |
 | past-had · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | I … breakfast at seven yesterday. (have) | had | He … a letter yesterday. (write) | wrote |
 | past-usual · [35](materials/Курс%20по%20английскому/Страницы/p035.jpg) | Yesterday she walked. Every day she …. (walk) | walks | He worked yesterday. He … every day. (work) | works |
-| past-place · [8](materials/Курс%20по%20английскому/Страницы/p008.jpg) | There … two books here yesterday. | were | There … a desk here yesterday. | was |
+| past-place · [8](materials/Курс%20по%20английскому/Страницы/p008.jpg) | There … two books here yesterday. (be) | were | There … a desk here yesterday. (be) | was |
 
 ## Kamchatka State Technical University
 
@@ -56,7 +62,7 @@
 | uni-house · [59](materials/Курс%20по%20английскому/Страницы/p059.jpg) | Текст 2. The university has its own … house. | publishing | Текст 2. It has its own publishing …. | house |
 | uni-retell · [59](materials/Курс%20по%20английскому/Страницы/p059.jpg) | У него шесть корпусов. Начни с It has, используй academic buildings. | It has six academic buildings<br>It has 6 academic buildings | У него есть библиотека. Начни с It has, используй library. | It has a library |
 | uni-article · [7](materials/Курс%20по%20английскому/Страницы/p007.jpg) | It is … university. (a или an) | a | It is … academic building. (a или an) | an |
-| uni-yesterday · [47](materials/Курс%20по%20английскому/Страницы/p047.jpg) | We … in the library yesterday. (be) | were | I … on campus yesterday. (be) | was |
+| uni-yesterday · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | We … in the library yesterday. (be) | were | I … on campus yesterday. (be) | was |
 
 Устно без баллов. Назови город, направление подготовки и две детали о кампусе по тексту.<br>Our university is in Petropavlovsk-Kamchatsky. It trains specialists for the fishing industry. It has six academic buildings and its own publishing house.
 
@@ -70,12 +76,12 @@
 | modal-must · [61](materials/Курс%20по%20английскому/Страницы/p061.jpg) | You … stop. (Обязан) | must | She … sign here. (Должна) | must |
 | modal-advice · [61](materials/Курс%20по%20английскому/Страницы/p061.jpg) | You … rest. (Стоит) | should | He … sleep more. (Стоит) | should |
 | modal-base · [62](materials/Курс%20по%20английскому/Страницы/p062.jpg) | She can …. (go) | go | He can …. (read) | read |
-| modal-want · [62](materials/Курс%20по%20английскому/Страницы/p062.jpg) | I want … go. | to | They want … study. | to |
+| modal-want · [61](materials/Курс%20по%20английскому/Страницы/p061.jpg) | I want … go. (Вставь частицу перед глаголом) | to | They want … study. (Вставь частицу перед глаголом) | to |
 | modal-ask · [62](materials/Курс%20по%20английскому/Страницы/p062.jpg) | Задай общий вопрос. You can help. | Can you help?<br>Can you help | Задай общий вопрос. We should wait. | Should we wait?<br>Should we wait |
 | modal-ban · [62](materials/Курс%20по%20английскому/Страницы/p062.jpg) | You … enter. (Запрещено, используй must) | must not<br>mustn't | You … smoke. (Запрещено, используй must) | must not<br>mustn't |
 | modal-free · [62](materials/Курс%20по%20английскому/Страницы/p062.jpg) | You … come. (Необязательно, используй have to) | don't have to<br>do not have to | We … pay. (Необязательно, используй have to) | don't have to<br>do not have to |
-| modal-usual · [30](materials/Курс%20по%20английскому/Страницы/p030.jpg) | She … every day. (swim) | swims | He … every day. (read) | reads |
-| modal-back · [47](materials/Курс%20по%20английскому/Страницы/p047.jpg) | I … home yesterday. (go) | went | We … time yesterday. (have) | had |
+| modal-usual · [30](materials/Курс%20по%20английскому/Страницы/p030.jpg) | She … every day. (swim, Present Simple) | swims | He … every day. (read, Present Simple) | reads |
+| modal-back · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | I … home yesterday. (go) | went | We … time yesterday. (have) | had |
 
 ## Choosing a Profession · выбор профессии
 
@@ -98,7 +104,7 @@
 | job-want · [92](materials/Курс%20по%20английскому/Страницы/p092.jpg) | Я хочу быть пилотом. Начни с I want to be, используй pilot. | I want to be a pilot | Я хочу быть инженером. Начни с I want to be, используй engineer. | I want to be an engineer |
 | job-reason · [92](materials/Курс%20по%20английскому/Страницы/p092.jpg) | I like this job … I love music. (потому что, одно слово на b) | because | I study hard … I want to learn. (потому что, слово на b) | because |
 | job-can · [61](materials/Курс%20по%20английскому/Страницы/p061.jpg) | She can …. (teach) | teach | He should …. (study) | study |
-| job-then · [47](materials/Курс%20по%20английскому/Страницы/p047.jpg) | I … yesterday. (work) | worked | I … yesterday. (study) | studied |
+| job-then · [49](materials/Курс%20по%20английскому/Страницы/p049.jpg) | I … yesterday. (work) | worked | I … yesterday. (study) | studied |
 
 Устно без баллов. Назови желаемую профессию, причину выбора и то, чему тебе нужно научиться.<br>I want to be an engineer. I like maths. I should study physics.
 
@@ -109,11 +115,11 @@
 | ID и опорная страница | Основной пример | Ответы | Другой пример | Ответы |
 |---|---|---|---|---|
 | test1-house · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | This is … house that Jack built. (Тот самый дом) | the | This is … book I told you about. (Та самая книга) | the |
-| test1-first · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | What is … first month of the year? | the | What is … last day of the week? | the |
+| test1-first · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | Вставь артикль. What is … first month of the year? | the | Вставь артикль. What is … last day of the week? | the |
 | test1-milk · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | In general, … milk is good for you. | — | In general, … water is essential. | — |
-| test1-lesson · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | Have you understood … lesson? (Этот урок) | the | Have you understood … text? (Этот текст) | the |
+| test1-lesson · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | Вставь артикль. Have you understood … lesson? (Этот урок) | the | Вставь артикль. Have you understood … text? (Этот текст) | the |
 | test1-animal · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | A dolphin is … intelligent animal. (a/an) | an | It is … animal. (a/an) | an |
-| test1-pass · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | Pass me … milk, please. (Это молоко) | the | Pass me … salt, please. (Эту соль) | the |
+| test1-pass · [71](materials/Курс%20по%20английскому/Страницы/p071.jpg) | Вставь артикль. Pass me … milk, please. (Это молоко) | the | Вставь артикль. Pass me … salt, please. (Эту соль) | the |
 
 ## Test 2 · There is / are
 
@@ -123,10 +129,10 @@
 |---|---|---|---|---|
 | test2-people · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | There … five people in my family. | are | There … two people here. | are |
 | test2-mail · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | … there much mail on the desk? | Is | … there much water? | Is |
-| test2-contracts · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | There … no contracts on the desk. | are | There … no letters here. | are |
-| test2-equipment · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | There … much new equipment at the plant. | is | There … some furniture here. | is |
-| test2-flight · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | … there a flight to Paris? | Is | … there a bus to town? | Is |
-| test2-nobody · [77](materials/Курс%20по%20английскому/Страницы/p077.jpg) | There … nobody here now. | is | There … nothing in the bag. | is |
+| test2-contracts · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | There … no contracts on the desk. (be, Present Simple) | are | There … no letters here. (be, Present Simple) | are |
+| test2-equipment · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | There … much new equipment at the plant. (be, Present Simple) | is | There … some furniture here. (be, Present Simple) | is |
+| test2-flight · [76](materials/Курс%20по%20английскому/Страницы/p076.jpg) | … there a flight to Paris? (be, Present Simple) | Is | … there a bus to town? (be, Present Simple) | Is |
+| test2-nobody · [77](materials/Курс%20по%20английскому/Страницы/p077.jpg) | There … nobody here now. (be, Present Simple) | is | There … nothing in the bag. (be, Present Simple) | is |
 
 ## Test 3 · Местоимения
 
@@ -138,8 +144,8 @@
 | test3-letter · [80](materials/Курс%20по%20английскому/Страницы/p080.jpg) | I wrote to …. (she) | her | I spoke to …. (she) | her |
 | test3-asked · [80](materials/Курс%20по%20английскому/Страницы/p080.jpg) | … asked me to help. (они) | They | … called me. (они) | They |
 | test3-saw · [80](materials/Курс%20по%20английскому/Страницы/p080.jpg) | I saw … this morning. (he) | him | I know …. (he) | him |
-| test3-peter · [81](materials/Курс%20по%20английскому/Страницы/p081.jpg) | Peter and … are going out. (я) | I | Anna and … are friends. (я) | I |
-| test3-keys · [81](materials/Курс%20по%20английскому/Страницы/p081.jpg) | Where are the keys? I put … on the table. | them | Where are the books? I put … here. | them |
+| test3-peter · [80](materials/Курс%20по%20английскому/Страницы/p080.jpg) | Peter and … are going out. (я) | I | Anna and … are friends. (я) | I |
+| test3-keys · [81](materials/Курс%20по%20английскому/Страницы/p081.jpg) | Where are the keys? I put … on the table. (местоимение вместо keys) | them | Where are the books? I put … here. (местоимение вместо books) | them |
 
 ## Test 4 · Модальные глаголы
 
@@ -149,7 +155,7 @@
 |---|---|---|---|---|
 | test4-cv · [85](materials/Курс%20по%20английскому/Страницы/p085.jpg) | You … send your resume. (Можно) | can | You … call us. (Можно) | can |
 | test4-ban · [85](materials/Курс%20по%20английскому/Страницы/p085.jpg) | You … not start without a resume. (Запрещено) | must | You … not enter. (Запрещено) | must |
-| test4-has · [85](materials/Курс%20по%20английскому/Страницы/p085.jpg) | He … to get up early. (have) | has | She … to work. (have) | has |
+| test4-has · [85](materials/Курс%20по%20английскому/Страницы/p085.jpg) | He … to get up early. (have, Present Simple) | has | She … to work. (have, Present Simple) | has |
 | test4-travel · [85](materials/Курс%20по%20английскому/Страницы/p085.jpg) | Do you … to travel? (have) | have | Do we … to leave? (have) | have |
 | test4-explain · [85](materials/Курс%20по%20английскому/Страницы/p085.jpg) | It … be explained. (Следует, should или must) | should | You … explain it. (Следует, should или must) | should |
 | test4-pay · [86](materials/Курс%20по%20английскому/Страницы/p086.jpg) | The company … pay yesterday. (Не могла, could + not) | could not<br>couldn't | I … come yesterday. (Не мог, could + not) | could not<br>couldn't |
@@ -164,8 +170,8 @@
 | test5-future · [89](materials/Курс%20по%20английскому/Страницы/p089.jpg) | She … English next year. (will + learn) | will learn | We … English next year. (will + study) | will study |
 | test5-homework · [89](materials/Курс%20по%20английскому/Страницы/p089.jpg) | I … my homework every day. | do | We … our homework every day. | do |
 | test5-draw · [89](materials/Курс%20по%20английскому/Страницы/p089.jpg) | I … a cat yesterday. (draw) | drew | She … a dog yesterday. (draw) | drew |
-| test5-saw · [90](materials/Курс%20по%20английскому/Страницы/p090.jpg) | Last year I … this film. (see) | saw | We … him yesterday. (see) | saw |
-| test5-meet · [90](materials/Курс%20по%20английскому/Страницы/p090.jpg) | They … last year. (meet) | met | We … on Monday last week. (meet) | met |
+| test5-saw · [89](materials/Курс%20по%20английскому/Страницы/p089.jpg) | Last year I … this film. (see) | saw | We … him yesterday. (see) | saw |
+| test5-meet · [89](materials/Курс%20по%20английскому/Страницы/p089.jpg) | They … last year. (meet) | met | We … on Monday last week. (meet) | met |
 
 ## Пробный тест · 15 вопросов
 
@@ -175,17 +181,17 @@
 |---|---|---|---|---|
 | final-leaves · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | Dick … home at 8:30 every day. | leaves | Eva … at seven every day. | leaves |
 | final-usa · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | The USA is in …. | North America | Canada is in …. | North America |
-| final-where · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | Where … you study English? | do | Where … they live? | do |
+| final-where · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | Where … you study English? (Present Simple, вспомогательный глагол) | do | Where … they live? (Present Simple, вспомогательный глагол) | do |
 | final-many · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | How … people are here? | many | How … pages did you read? | many |
 | final-did · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | … you read Hamlet last week? (do) | Did | … she go home yesterday? (do) | Did |
-| final-get · [95](materials/Курс%20по%20английскому/Страницы/p095.jpg) | When did you … home? (get) | get | When did he …? (leave) | leave |
-| final-be · [95](materials/Курс%20по%20английскому/Страницы/p095.jpg) | … you in Paris five years ago? (be) | Were | … they here yesterday? (be) | Were |
-| final-must · [95](materials/Курс%20по%20английскому/Страницы/p095.jpg) | Children … play with matches. (Запрещено, must) | mustn't<br>must not | You … enter. (Запрещено, must) | mustn't<br>must not |
-| final-museum · [95](materials/Курс%20по%20английскому/Страницы/p095.jpg) | The British Museum is in …. | London | The capital of England is …. | London |
-| final-our · [96](materials/Курс%20по%20английскому/Страницы/p096.jpg) | This is … teacher. (наш) | our | This is … room. (наша) | our |
-| final-best · [96](materials/Курс%20по%20английскому/Страницы/p096.jpg) | Peter is the … student in his class. (good) | best | This is the … day. (good) | best |
-| final-time · [97](materials/Курс%20по%20английскому/Страницы/p097.jpg) | I finish work … 5:30 p.m. | at | I start work … noon. | at |
-| final-ago · [97](materials/Курс%20по%20английскому/Страницы/p097.jpg) | They got married a month …. (назад) | ago | I met him a year …. (назад) | ago |
+| final-get · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | When did you … home? (get) | get | When did he …? (leave) | leave |
+| final-be · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | … you in Paris five years ago? (be) | Were | … they here yesterday? (be) | Were |
+| final-must · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | Children … play with matches. (Запрещено, must) | mustn't<br>must not | You … enter. (Запрещено, must) | mustn't<br>must not |
+| final-museum · [94](materials/Курс%20по%20английскому/Страницы/p094.jpg) | The British Museum is in …. | London | The capital of England is …. | London |
+| final-our · [95](materials/Курс%20по%20английскому/Страницы/p095.jpg) | This is … teacher. (наш) | our | This is … room. (наша) | our |
+| final-best · [95](materials/Курс%20по%20английскому/Страницы/p095.jpg) | Peter is the … student in his class. (good, превосходная степень) | best | This is the … day. (good, превосходная степень) | best |
+| final-time · [96](materials/Курс%20по%20английскому/Страницы/p096.jpg) | I finish work … 5:30 p.m. (Ровно в 17:30, один предлог) | at | I start work … noon. (Ровно в полдень, один предлог) | at |
+| final-ago · [96](materials/Курс%20по%20английскому/Страницы/p096.jpg) | They got married a month …. (назад) | ago | I met him a year …. (назад) | ago |
 | final-there · [97](materials/Курс%20по%20английскому/Страницы/p097.jpg) | There … three desks in the classroom. | are | There … six chairs here. | are |
 | final-sad · [97](materials/Курс%20по%20английскому/Страницы/p097.jpg) | Why … you so sad? (be, сейчас) | are | Why … you tired? (be, сейчас) | are |
 

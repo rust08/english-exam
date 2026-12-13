@@ -1,3 +1,4 @@
+import { useExamDraft } from "./useExamDraft";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { correct } from "./progress";
@@ -7,36 +8,30 @@ export function Exam({ session }: { session: Session }) {
   const {
     p,
     change,
-    lesson: { steps, storage },
+    lesson: { steps },
   } = session;
   const step = steps[p.index],
     t = step.main;
-  const key = storage + ".draft",
-    id = step.id + "." + p.revision;
-  const [value, set] = useState<string>(() => {
-    try {
-      const d = JSON.parse(sessionStorage.getItem(key) || "null");
-      if (d?.id === id && typeof d.value === "string" && t.kind === "input")
-        return d.value;
-    } catch {}
-    return p.sheet?.[step.id] ?? "";
-  });
+  const { value, edit, status, isCurrent } = useExamDraft(session);
   const [confirm, ask] = useState(false);
   const sheet = { ...p.sheet, [step.id]: value.trim() };
   const missing = steps.filter((s) => !sheet[s.id]);
   function go(index: number) {
-    void change({ sheet, index });
+    void change({ sheet, index }, isCurrent);
   }
   function finish() {
     const answers = Object.fromEntries(
       steps.map((s) => [s.id, { value: sheet[s.id] || "", help: false }]),
     );
-    void change({
-      page: "finish",
-      answers,
-      sheet: undefined,
-      index: steps.length - 1,
-    });
+    void change(
+      {
+        page: "finish",
+        answers,
+        sheet: undefined,
+        index: steps.length - 1,
+      },
+      isCurrent,
+    );
   }
   return (
     <>
@@ -53,7 +48,6 @@ export function Exam({ session }: { session: Session }) {
               aria-pressed={o === value}
               className={o === value ? "primary" : ""}
               onClick={() => {
-                set(o);
                 void change({ sheet: { ...sheet, [step.id]: o } });
               }}
             >
@@ -77,18 +71,17 @@ export function Exam({ session }: { session: Session }) {
             spellCheck={false}
             disabled={confirm}
             value={value}
-            onChange={(e) => {
-              set(e.target.value);
-              try {
-                sessionStorage.setItem(
-                  key,
-                  JSON.stringify({ id, value: e.target.value }),
-                );
-              } catch {}
-            }}
+            onChange={(e) => edit(e.target.value)}
           />
         </form>
       )}
+      <small role="status" aria-live="polite">
+        {status === "saved" && "Сохранено"}
+        {status === "failed" &&
+          "Не удалось сохранить. Можно продолжать, но при закрытии или обновлении страницы ввод может потеряться."}
+        {status === "stale" &&
+          "Тест изменён в другой вкладке. Обнови страницу."}
+      </small>
       {confirm ? (
         <section className="block">
           <p>

@@ -3,7 +3,7 @@ import { Story, Passage } from "./Study";
 import { explain } from "./feedback";
 import { lessonAwards } from "./summary";
 import { awards, type AwardId } from "./achievements";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Lightbulb, Star, NotebookPen } from "lucide-react";
 import { correct } from "./progress";
@@ -68,7 +68,8 @@ export function Player({
       hint: false,
     });
   }
-  useEffect(() => {
+  // Focus before the new input becomes interactive, never during typing.
+  useLayoutEffect(() => {
     document.querySelector<HTMLElement>("h1")?.focus();
     window.scrollTo(0, 0);
     return () => window.speechSynthesis?.cancel();
