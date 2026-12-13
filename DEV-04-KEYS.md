@@ -1,6 +1,6 @@
 # DEV-04 · Первая неделя
 
-50 основных заданий и 50 дополнительных примеров, всего 155 вариантов ответа. Все задания и фрагменты чтения — авторские адаптации по материалам группы. Порядок соответствует карте курса. В повторении используются дополнительные примеры.
+50 основных заданий и 50 дополнительных примеров, всего 160 вариантов ответа. Все задания и фрагменты чтения — авторские адаптации по материалам группы. Порядок соответствует карте курса. В повторении используются дополнительные примеры.
 
 Ввод сверяется с явным списком вариантов. Регистр, лишние пробелы, вид апострофа и конечная точка не влияют на зачёт. Прочерк в выборе артикля означает, что артикль не нужен. Устная самопроверка не влияет на результат.
 
@@ -22,7 +22,7 @@
 | 6 | Напиши вопрос с Where и from<br>Откуда ты? | Where are you from?<br>Where are you from | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), вопрос 2 |
 | 7 | Начни с I. Используй to be<br>Мне двадцать лет. | I am twenty<br>I'm twenty<br>I am 20<br>I'm 20<br>I am twenty years old<br>I'm twenty years old<br>I am 20 years old<br>I'm 20 years old | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), вопрос 4 |
 | 8 | Ответь кратко «да»<br>Are you a student? | Yes, I am<br>Yes I am | с. [5](materials/Курс%20по%20английскому/Страницы/p005.jpg)–[7](materials/Курс%20по%20английскому/Страницы/p007.jpg) |
-| 9 | Напиши фразу с It и half past<br>На часах 9:30. | It is half past nine<br>It's half past nine<br>It is half past nine now<br>It's half past nine now | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
+| 9 | Напиши фразу с It и half past<br>На часах 9:30. | It is half past nine<br>It's half past nine<br>It is half past nine now<br>It's half past nine now<br>It is now half past nine<br>It's now half past nine | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
 | 10 | Введи пропущенную часть<br>I start work … 9:30. | at | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
 
 ### Дополнительные примеры
@@ -37,7 +37,7 @@
 | 6 | Напиши вопрос с Where и from<br>Откуда он? | Where is he from?<br>Where is he from<br>Where's he from?<br>Where's he from | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), вопрос 2 |
 | 7 | Начни с She. Используй to be<br>Ей девятнадцать лет. | She is nineteen<br>She's nineteen<br>She is 19<br>She's 19<br>She is nineteen years old<br>She's nineteen years old<br>She is 19 years old<br>She's 19 years old | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), вопрос 4 |
 | 8 | Ответь кратко «да»<br>Are you from Kamchatka? | Yes, I am<br>Yes I am | с. [5](materials/Курс%20по%20английскому/Страницы/p005.jpg)–[7](materials/Курс%20по%20английскому/Страницы/p007.jpg) |
-| 9 | Напиши фразу с It и half past<br>На часах 5:30. | It is half past five<br>It's half past five<br>It is half past five now<br>It's half past five now | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
+| 9 | Напиши фразу с It и half past<br>На часах 5:30. | It is half past five<br>It's half past five<br>It is half past five now<br>It's half past five now<br>It is now half past five<br>It's now half past five | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
 | 10 | Введи пропущенную часть<br>I finish work … 5:30. | at | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
 
 ### Устная самопроверка
@@ -71,7 +71,7 @@
 | 7 | Отрывок 1. Выбери ответ по тексту<br>What colour is the sofa? | Green | с. [19](materials/Курс%20по%20английскому/Страницы/p019.jpg), упр. 8 · A Busy Day |
 | 8 | Отрывок 2. Назови предмет по-английски<br>What is on the table besides the letters? | computer<br>a computer<br>the computer | с. [19](materials/Курс%20по%20английскому/Страницы/p019.jpg), упр. 8 · A Busy Day |
 | 9 | Введи артикль<br>I have a book. … book is on the desk. | The | с. [8](materials/Курс%20по%20английскому/Страницы/p008.jpg)–[9](materials/Курс%20по%20английскому/Страницы/p009.jpg), 12–18 |
-| 10 | Введи пропущенную часть<br>We meet at the door … six. | at | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
+| 10 | Введи пропущенную часть<br>We meet at the door … six. (Ровно в шесть) | at | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
 
 ### Дополнительные примеры
 
@@ -86,7 +86,7 @@
 | 7 | Отрывок 1. Выбери ответ по тексту<br>Where is the sofa? | In the hall | с. [19](materials/Курс%20по%20английскому/Страницы/p019.jpg), упр. 8 · A Busy Day |
 | 8 | Отрывок 2. Назови предметы по-английски<br>What is on the table besides the computer? | letters<br>the letters<br>some letters | с. [19](materials/Курс%20по%20английскому/Страницы/p019.jpg), упр. 8 · A Busy Day |
 | 9 | Введи артикль<br>I have a photo. … photo is on the wall. | The | с. [8](materials/Курс%20по%20английскому/Страницы/p008.jpg)–[9](materials/Курс%20по%20английскому/Страницы/p009.jpg), 12–18 |
-| 10 | Введи пропущенную часть<br>We meet … the gate at noon. (У ворот) | at | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
+| 10 | Введи пропущенную часть<br>We meet … the gate at noon. (У ворот) | at<br>by | с. [7](materials/Курс%20по%20английскому/Страницы/p007.jpg), 45–46 · дополнение по времени |
 
 ## My Friend · рассказ о друге
 

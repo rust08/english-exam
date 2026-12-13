@@ -285,13 +285,7 @@ export function Player({
                       ? "Собери фразу по-английски"
                       : "Выбери пропущенное слово")}
             </p>
-            {task.reading && (
-              <Passage
-                key={task.id}
-                reading={task.reading}
-                answered={!!attempt}
-              />
-            )}
+            {task.reading && <Passage key={task.id} reading={task.reading} />}
             <h1 tabIndex={-1}>{task.prompt}</h1>
             {task.time && (
               <>
@@ -345,6 +339,12 @@ export function Player({
                         ? "Пока не совсем. Разберём вместе."
                         : "Давай разберём вместе."}
                   </strong>
+                  {task.reading && (
+                    <details key={task.id}>
+                      <summary>Сверить перевод</summary>
+                      {task.reading.meaning}
+                    </details>
+                  )}
                   {!ok && attempt.value && <p>Твой ответ — {attempt.value}</p>}
                   <p>
                     Правильный ответ —{" "}

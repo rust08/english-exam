@@ -2,13 +2,7 @@ import { Listen } from "./Audio";
 import { useState } from "react";
 import type { Lesson, Reading } from "./types";
 
-export function Passage({
-  reading,
-  answered,
-}: {
-  reading: Reading;
-  answered: boolean;
-}) {
+export function Passage({ reading }: { reading: Reading }) {
   return (
     <section className="passage">
       <small>Прочитай или послушай</small>
@@ -19,12 +13,6 @@ export function Passage({
         <summary>Словарь</summary>
         {reading.vocabulary}
       </details>
-      {answered && (
-        <details>
-          <summary>Сверить перевод</summary>
-          {reading.meaning}
-        </details>
-      )}
     </section>
   );
 }

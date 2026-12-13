@@ -90,3 +90,99 @@ test("Действие, признак, артикли, направление �
   assert.ok(correct("She doesn’t play chess.", find("ps-not")));
   assert.ok(correct("08:15", find("day-road")));
 });
+
+test("Срединное now · зачёт при восстановлении без изменения текста", () => {
+  const l = week[0],
+    engine = engines[l.id],
+    s = l.steps[8];
+  for (const [t, h] of [
+    [s.main, "nine"],
+    [s.extra, "five"],
+  ] as const) {
+    for (const prefix of ["It is", "It's", "IT’S"])
+      for (const suffix of [
+        "half past " + h,
+        "now half past " + h,
+        "half past " + h + " now",
+      ])
+        assert.ok(correct(" " + prefix + "  " + suffix + ". ", t));
+    for (const phrase of [
+      "It's now half past eight",
+      "It's now at half past " + h,
+      "It's now half past " + h + " now",
+      "It's now " + h + " thirty",
+      "It's now half past",
+      "It's half now past " + h,
+    ])
+      assert.ok(!correct(phrase, t));
+  }
+  const value = "It’s now half past nine.";
+  const saved = engine.restore(
+    JSON.stringify({
+      ...engine.initial,
+      page: "finish",
+      answers: Object.fromEntries(
+        l.steps.map((step) => [
+          step.id,
+          { help: false, value: step === s ? value : step.main.answer },
+        ]),
+      ),
+    }),
+  );
+  assert.equal(saved.answers[s.id].value, value);
+  assert.equal(engine.results(saved).alone.length, 10);
+  assert.deepEqual(engine.pending(saved), []);
+  assert.deepEqual(engine.earned(saved), ["solo"]);
+  assert.equal(engine.results(engine.restart(saved, false)).points, 10);
+  assert.ok(!correct("It's now half past eight", lessons[1].steps[18].main));
+});
+test("У ворот и ровно в шесть · разные предлоги", () => {
+  const l = week[1],
+    s = l.steps[9],
+    e = engines[l.id];
+  assert.ok(!correct("by", s.main));
+  assert.ok(correct("at", s.main));
+  for (const value of ["by", "at", "on", "in", "to"]) {
+    const p = e.restore(
+      JSON.stringify({
+        ...e.initial,
+        review: true,
+        queue: [s.id],
+        page: "finish",
+        answers: { [s.id]: { value, help: false } },
+      }),
+    );
+    assert.equal(e.pending(p).length, ["at", "by"].includes(value) ? 0 : 1);
+  }
+  assert.match(s.extra.hint!, /by/);
+});
+test("Распорядок · интервалы и время не взаимозаменяемы", () => {
+  const road = week[4].steps[3],
+    length = week[4].steps[6];
+  const cases = [
+    [road.main, ["8:15", "08:15"]],
+    [road.extra, ["7:45", "07:45"]],
+    [length.main, ["30"]],
+    [length.extra, ["45"]],
+  ] as const;
+  for (const [t, allowed] of cases)
+    for (const value of [
+      "8:15",
+      "08:15",
+      "7:45",
+      "07:45",
+      "30",
+      "45",
+      "8:45",
+      "7:15",
+    ])
+      assert.equal(
+        correct(value, t),
+        allowed.some((a) => a === value),
+      );
+  assert.match(road.hint, /Past/);
+  assert.match(road.extra.hint!, /Отними/);
+  assert.match(length.hint, /Half/);
+  assert.match(length.extra.hint!, /разницу/);
+  assert.doesNotMatch(road.extra.hint! + length.extra.hint!, /45/);
+});

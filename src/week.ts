@@ -275,7 +275,7 @@ const self = lesson(
         clockTarget: "nine",
         ...write(
           "На часах 9:30.",
-          "It is half past nine|It's half past nine|It is half past nine now|It's half past nine now",
+          "It is half past nine|It's half past nine|It is half past nine now|It's half past nine now|It is now half past nine|It's now half past nine",
           "Прошло полчаса после девяти. Предлог at не нужен.",
           "Напиши фразу с It и half past",
         ),
@@ -285,7 +285,7 @@ const self = lesson(
         clockTarget: "five",
         ...write(
           "На часах 5:30.",
-          "It is half past five|It's half past five|It is half past five now|It's half past five now",
+          "It is half past five|It's half past five|It is half past five now|It's half past five now|It is now half past five|It's now half past five",
           "Half past five — половина шестого.",
           "Напиши фразу с It и half past",
         ),
@@ -517,15 +517,18 @@ const room = lesson(
       clock,
       "At отмечает точку встречи и точное время.",
       write(
-        "We meet at the door ___ six.",
+        "We meet at the door ___ six. (Ровно в шесть)",
         "at",
         "Встречаемся у двери в шесть. Оба раза нужен at.",
       ),
-      write(
-        "We meet ___ the gate at noon. (У ворот)",
-        "at",
-        "At the gate — у ворот. Это точка встречи.",
-      ),
+      {
+        hint: "Можно указать точку встречи с at или сказать «рядом» с by.",
+        ...write(
+          "We meet ___ the gate at noon. (У ворот)",
+          "at|by",
+          "At the gate обозначает точку встречи. By the gate означает «рядом с воротами».",
+        ),
+      },
     ),
   ],
 );
@@ -676,7 +679,7 @@ const friend = lesson(
       write(
         "Our friendship makes me feel ___.",
         "strong",
-        "Feel strong — чувствовать себя сильнее.",
+        "Feel strong — чувствовать себя сильным или сильной.",
         "Вставь слово из отрывка",
         miss,
       ),
@@ -1062,13 +1065,16 @@ const day = lesson(
         "Запиши время цифрами через двоеточие",
         travel,
       ),
-      write(
-        "Во сколько рассказчик завтракает?",
-        "7:45|07:45",
-        "От восьми отнимаем четверть часа.",
-        "Запиши время цифрами через двоеточие",
-        morning,
-      ),
+      {
+        hint: "To показывает, сколько минут осталось до следующего часа. Отними четверть часа от названного часа.",
+        ...write(
+          "Во сколько рассказчик завтракает?",
+          "7:45|07:45",
+          "От восьми отнимаем четверть часа.",
+          "Запиши время цифрами через двоеточие",
+          morning,
+        ),
+      },
     ),
     pair(
       "day-ride",
@@ -1122,13 +1128,16 @@ const day = lesson(
         "Введи число цифрами",
         evening,
       ),
-      write(
-        "Сколько минут между подъёмом и завтраком?",
-        "45",
-        "От 7:00 до 7:45 проходят 45 минут.",
-        "Введи число цифрами",
-        morning,
-      ),
+      {
+        hint: "Найди время подъёма и время завтрака. Вычти первое из второго и запиши разницу в минутах.",
+        ...write(
+          "Сколько минут между подъёмом и завтраком?",
+          "45",
+          "От 7:00 до 7:45 проходят 45 минут.",
+          "Введи число цифрами",
+          morning,
+        ),
+      },
     ),
     pair(
       "day-sentence",

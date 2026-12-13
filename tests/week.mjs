@@ -149,7 +149,7 @@ export async function weekTest(browser, url, webkit) {
         if (t.reading) {
           await page.getByText("Сверить перевод", { exact: true }).click();
           assert.ok(
-            (await page.locator(".passage").innerText()).includes(
+            (await page.locator(".feedback").innerText()).includes(
               t.reading.meaning,
             ),
           );
