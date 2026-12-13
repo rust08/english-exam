@@ -487,3 +487,44 @@ dd {
 .player .feedback b {
   margin-bottom: 8px;
 }
+.player .passage {
+  margin: 16px 0;
+  padding: clamp(12px, 3vw, 20px);
+  background: #f3f1ff;
+  border-radius: 18px;
+}
+.passage .audio {
+  text-align: left;
+  width: 100%;
+  justify-content: flex-start;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.passage details {
+  margin-bottom: 0;
+}
+.passage h3 {
+  margin-top: 0;
+}
+.rule-line {
+  display: grid;
+  gap: 3px;
+  padding-left: 14px;
+  border-left: 3px solid #d8c8f5;
+}
+.rule-line strong {
+  color: #6544a1;
+}
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.exam-grid button {
+  padding: 4px;
+  font-size: 15px;
+}
+.exam-grid [aria-current] {
+  border: 2px solid #795cbb;
+  background: #f3f1ff;
+}

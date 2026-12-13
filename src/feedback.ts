@@ -37,7 +37,7 @@ export function explain(task: Task, value: string) {
           target +
           ".",
       );
-    else if (!recognized && /\b(?:thirty|half past)\.?$/.test(text))
+    else if (!recognized && /\b(?:thirty|half past)(?: now)?\.?$/.test(text))
       messages.push("Укажи час вместе с минутами.");
     const at = /\bat\b/.test(text);
     if (!task.action && at)
@@ -56,7 +56,15 @@ export function explain(task: Task, value: string) {
     messages.push("В конце краткого ответа оставь глагол полным.");
   else if (task.answer.includes(" not ") && !/\bnot\b|n't\b/.test(text))
     messages.push("В ответе потерялось отрицание.");
-  else if (task.answer.endsWith("?") && /^(do|does) /.test(text))
+  else if (
+    /^Does /.test(task.answer) &&
+    /^does (she|he|it) (works|gets|walks|reads)\b/.test(text)
+  )
+    messages.push("После does оставь глагол в начальной форме, без -s.");
+  else if (
+    /^(Is |Are |Where (is|are) )/.test(task.answer) &&
+    /^(do|does) /.test(text)
+  )
     messages.push("Вопрос с to be начинаем без do и does.");
   return messages;
 }

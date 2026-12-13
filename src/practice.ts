@@ -106,7 +106,9 @@ function time(n: 6 | 8, ru: string, action = false): Task {
             " прошло полчаса, поэтому говорим half past " +
             hour +
             ".",
-      action ? "Начни с I get up." : "Назови время через It is или It’s.",
+      action
+        ? "Начни с I get up."
+        : "Назови время через It is или It’s. В этом задании now можно опустить или поставить в конце.",
     ),
     clockTarget: hour,
     action,

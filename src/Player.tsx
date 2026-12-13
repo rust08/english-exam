@@ -1,7 +1,9 @@
+import { Exam, Results } from "./Exam";
+import { Story, Passage } from "./Study";
 import { explain } from "./feedback";
 import { lessonAwards } from "./summary";
 import { awards, type AwardId } from "./achievements";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Lightbulb, Star, NotebookPen } from "lucide-react";
 import { correct } from "./progress";
@@ -66,7 +68,8 @@ export function Player({
       hint: false,
     });
   }
-  useEffect(() => {
+  // Focus before the new input becomes interactive, never during typing.
+  useLayoutEffect(() => {
     document.querySelector<HTMLElement>("h1")?.focus();
     window.scrollTo(0, 0);
     return () => window.speechSynthesis?.cancel();
@@ -86,13 +89,13 @@ export function Player({
             <Listen phrase={intro.phrase} />
             <p>{intro.translation}</p>
             {intro.parts.map(([part, text]) => (
-              <p className="part" key={part}>
+              <p className={intro.ruleLabel ? "rule-line" : "part"} key={part}>
                 <strong>{part}</strong>
                 {text}
               </p>
             ))}
             <details>
-              <summary>Ещё проще</summary>
+              <summary>{intro.ruleLabel ?? "Ещё проще"}</summary>
               <p>{intro.grammar}</p>
               {intro.pronouns && (
                 <table>
@@ -142,6 +145,8 @@ export function Player({
               К заданиям <ArrowRight />
             </button>
           </>
+        ) : page === "practice" && session.lesson.exam && !p.review ? (
+          <Exam key={lessonId + p.revision} session={session} />
         ) : page === "clock" ? (
           <>
             <b>Перед шагом {p.index + 1}</b>
@@ -149,7 +154,7 @@ export function Player({
             <div
               className="clock"
               role="img"
-              aria-label={"Часы " + task.answer}
+              aria-label={"Часы " + task.time + ":30"}
             >
               <div
                 style={{
@@ -185,28 +190,53 @@ export function Player({
                   </b>
                 ))}
             <h1 tabIndex={-1}>
-              {p.review ? "Повторение завершено!" : "Урок пройден!"}
+              {p.review
+                ? "Повторение завершено!"
+                : session.lesson.exam
+                  ? "Тест сдан"
+                  : "Урок пройден!"}
             </h1>
             <p>
-              Завершено заданий · {completed} из {p.queue.length}
+              {session.lesson.exam ? (
+                <>
+                  Отвечено · {completed} из {p.queue.length}
+                  <br />
+                  Верно · {alone.length}
+                  <br />
+                  Пропущено · {session.result.skipped}
+                </>
+              ) : (
+                <>
+                  Завершено заданий · {completed} из {p.queue.length}
+                </>
+              )}
             </p>
             <strong>
               За активность · {points} из {steps.length} баллов
             </strong>
             <small>
-              {!badge
-                ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
-                : p.original
-                  ? "Баллы за этот урок уже учтены."
-                  : "Баллы даются за выполнение, даже с подсказкой."}
+              {session.lesson.exam
+                ? "Каждый номер с ответом даёт один балл за все сдачи. Пропуски и повторение баллов не дают."
+                : !badge
+                  ? "Первое прохождение не удалось восстановить. Ответы повторения сохранены."
+                  : p.original
+                    ? "Баллы за этот урок уже учтены."
+                    : "Баллы даются за выполнение, даже с подсказкой."}
             </small>
-            <p>
-              {alone.length === completed
-                ? "Все задания получились самостоятельно!"
-                : alone.length
-                  ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
-                  : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
-            </p>
+            {!session.lesson.exam && (
+              <p>
+                {alone.length === completed
+                  ? "Все задания получились самостоятельно!"
+                  : alone.length
+                    ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
+                    : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
+              </p>
+            )}
+            {session.lesson.exam && <Results session={session} />}
+            {session.lesson.second && <Story oral={session.lesson.second} />}
+            {session.lesson.oral && (
+              <Story key={lessonId} oral={session.lesson.oral} />
+            )}
             {p.original && (
               <details>
                 <summary>Первое прохождение</summary>
@@ -231,7 +261,7 @@ export function Player({
                   {list.length}
                 </h3>
                 {list.map((s) => (
-                  <details key={s.topic}>
+                  <details key={s.id}>
                     <summary>{s.topic}</summary>
                     {(p.review ? s.extra : s.main).why}
                   </details>
@@ -281,12 +311,13 @@ export function Player({
                       ? "Собери фразу по-английски"
                       : "Выбери пропущенное слово")}
             </p>
+            {task.reading && <Passage key={task.id} reading={task.reading} />}
             <h1 tabIndex={-1}>{task.prompt}</h1>
             {task.time && (
               <>
                 <div
                   className="clock"
-                  aria-label={"Часы " + task.answer}
+                  aria-label={"Часы " + task.time + ":30"}
                   role="img"
                 >
                   <div
@@ -295,7 +326,7 @@ export function Player({
                     }}
                   />
                 </div>
-                <Listen phrase={task.audio!} />
+                {task.audio && <Listen phrase={task.audio} />}
               </>
             )}
             {!attempt ? (
@@ -334,28 +365,43 @@ export function Player({
                         ? "Пока не совсем. Разберём вместе."
                         : "Давай разберём вместе."}
                   </strong>
+                  {task.reading && (
+                    <details key={task.id}>
+                      <summary>Сверить перевод</summary>
+                      {task.reading.meaning}
+                    </details>
+                  )}
                   {!ok && attempt.value && <p>Твой ответ — {attempt.value}</p>}
                   <p>
                     Правильный ответ —{" "}
                     <strong lang="en">
-                      {task.time
+                      {task.time && task.audio
                         ? task.audio
                         : task.kind === "order"
                           ? task.answer + (task.answer.endsWith("?") ? "" : ".")
                           : task.prompt.includes("___")
-                            ? task.prompt.replace("___", task.answer)
+                            ? task.prompt
+                                .replace(
+                                  "___",
+                                  task.answer === "—" ? "" : task.answer,
+                                )
+                                .replace(/ +/g, " ")
                             : task.answer}
                     </strong>
                   </p>
-                  {!ok && task.kind === "choice" && attempt.value && (
-                    <p>{task.errors[attempt.value]}</p>
-                  )}
+                  {!ok &&
+                    task.kind === "choice" &&
+                    attempt.value &&
+                    task.errors[attempt.value] && (
+                      <p>{task.errors[attempt.value]}</p>
+                    )}
                   {!ok &&
                     explain(task, attempt.value).map((m) => <p key={m}>{m}</p>)}
                   {(ok ||
                     task.kind !== "choice" ||
                     !attempt.value ||
-                    step.level) &&
+                    step.level ||
+                    !task.errors[attempt.value]) &&
                     task.why}
                   {task.translation && <p>{task.translation}</p>}
                   {task.clockTarget && <Listen phrase={task.answer} />}
@@ -370,9 +416,10 @@ export function Player({
                     {otherAnswers.length ? (
                       <p>Также можно сказать — {otherAnswers.join(" / ")}</p>
                     ) : null}
-                    {!ok && task.kind === "choice" && attempt.value && (
-                      <p>{task.why}</p>
-                    )}
+                    {!ok &&
+                      task.kind === "choice" &&
+                      attempt.value &&
+                      task.errors[attempt.value] && <p>{task.why}</p>}
                     {task.hint ?? step.hint}
                   </details>
                 </div>
@@ -389,10 +436,16 @@ export function Player({
           </>
         )}
       </section>
-      <Link className="back" state={{ lessonId }} to={"/notes/" + note}>
-        <NotebookPen />
-        Открыть конспект
-      </Link>
+      {(!session.lesson.exam || p.review || page === "finish") && (
+        <Link
+          className="back"
+          state={{ lessonId }}
+          to={"/notes/" + (p.review && step.note ? step.note : note)}
+        >
+          <NotebookPen />
+          Открыть конспект
+        </Link>
+      )}
     </>
   );
 }

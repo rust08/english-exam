@@ -24,7 +24,13 @@ export function moduleStatus(
 }
 export function lessonStats({ lesson, result, p }: Session) {
   return {
-    main: result.badge ? lesson.steps.length : p.review ? 0 : result.completed,
+    main: lesson.exam
+      ? result.points
+      : result.badge
+        ? lesson.steps.length
+        : p.review
+          ? 0
+          : result.completed,
     total: lesson.steps.length,
     practice:
       p.review || p.original
@@ -47,4 +53,8 @@ export function lessonAwards(sessions: Session[]) {
     for (const id of engine.earned(p)) won.add(id);
   }
   return won;
+}
+
+export function maximum(lessons: { steps: unknown[] }[]) {
+  return lessons.reduce((n, l) => n + l.steps.length, 0);
 }

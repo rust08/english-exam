@@ -1,4 +1,6 @@
+export type Reading = { text: string; meaning: string; vocabulary: string };
 export type Task = {
+  reading?: Reading;
   hint?: string;
   shortAnswer?: boolean;
   instruction?: string;
@@ -25,6 +27,7 @@ export type Step = {
   id: string;
   topic: string;
   hint: string;
+  note?: string;
   level?: number;
   main: Item;
   extra: Item;
@@ -34,11 +37,15 @@ export interface Lesson {
   storage: string;
   legacy?: string;
   note: string;
+  exam?: boolean;
+  second?: Lesson["oral"];
+  oral?: { plan: string; sample: string[]; check: string };
   minutes: number;
   steps: Step[];
   blocks?: string[];
   intro: {
     title: string;
+    ruleLabel?: string;
     heading: string;
     source: string;
     phrase: string;

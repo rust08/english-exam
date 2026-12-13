@@ -245,3 +245,22 @@ test("Вставка шага и обмен №2 и №3 сохраняют пр
     assert.equal(s.level, copy.find((c) => c.id === s.id)?.level);
   });
 });
+
+test("Конечное now не скрывает пропуск часа и не меняет проверку ответа", () => {
+  for (const t of [steps[18].main, steps[18].extra]) {
+    for (const v of [
+      "It's thirty now",
+      "It’s thirty now.",
+      "It is half past now",
+    ]) {
+      assert.equal(correct(v, t), false);
+      assert.deepEqual(explain(t, v), ["Укажи час вместе с минутами."]);
+    }
+    const valid = t === steps[18].main ? "It’s 08:30 now" : "It’s 06:30 now";
+    assert.ok(correct(valid, t));
+    assert.deepEqual(explain(t, valid), []);
+    const wrong = explain(t, "It’s half past nine now");
+    assert.equal(wrong.length, 1);
+    assert.match(wrong[0], /Проверь час/);
+  }
+});

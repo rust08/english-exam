@@ -1,4 +1,4 @@
-import { totals, lessonAwards } from "./summary";
+import { maximum, totals, lessonAwards } from "./summary";
 import { Star, NotebookPen, Medal, RefreshCw } from "lucide-react";
 import { awards, type AwardId } from "./achievements";
 import { usePrefs } from "./preferences";
@@ -64,6 +64,7 @@ export function Progress({ sessions }: { sessions: Session[] }) {
         ))}
       </div>
       <small>
+        Максимум за доступные уроки · {maximum(sessions.map((s) => s.lesson))}.
         Баллы учитывают выполненные задания. Оценка на экзамене от них не
         зависит.
       </small>
@@ -77,11 +78,18 @@ export function Progress({ sessions }: { sessions: Session[] }) {
                 ? "Повторное прохождение"
                 : "Первое прохождение"}
           </small>
-          <Breakdown r={result} />
+          {lesson.exam && (
+            <small>
+              Активность за все сдачи · {result.points} из {lesson.steps.length}
+              {p.page === "finish" && !p.review && " · Тест сдан"}
+            </small>
+          )}
+          <Breakdown r={result} exam={lesson.exam} />
           {p.original && (
             <details>
               <summary>Первое прохождение</summary>
               <Breakdown
+                exam={lesson.exam}
                 r={engine.results({ ...p, review: false, answers: p.original })}
               />
             </details>
@@ -92,11 +100,18 @@ export function Progress({ sessions }: { sessions: Session[] }) {
     </>
   );
 }
-function Breakdown({ r }: { r: Session["result"] }) {
+function Breakdown({ r, exam }: { exam?: boolean; r: Session["result"] }) {
   return (
     <dl>
       {[
-        ["Выполнено заданий", r.completed],
+        [exam ? "Отвечено" : "Выполнено заданий", r.completed],
+        ...(exam
+          ? [
+              ["Верно", r.alone.length],
+              ["Пропущено", r.skipped],
+              ["Что повторить", r.missed.length],
+            ]
+          : []),
         ["Самостоятельно", r.alone.length],
         ["С помощью", r.helped.length],
       ].map(([name, count]) => (
