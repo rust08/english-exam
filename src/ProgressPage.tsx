@@ -1,4 +1,4 @@
-import { totals, lessonAwards } from "./summary";
+import { maximum, totals, lessonAwards } from "./summary";
 import { Star, NotebookPen, Medal, RefreshCw } from "lucide-react";
 import { awards, type AwardId } from "./achievements";
 import { usePrefs } from "./preferences";
@@ -64,6 +64,7 @@ export function Progress({ sessions }: { sessions: Session[] }) {
         ))}
       </div>
       <small>
+        Максимум за доступные уроки · {maximum(sessions.map((s) => s.lesson))}.
         Баллы учитывают выполненные задания. Оценка на экзамене от них не
         зависит.
       </small>

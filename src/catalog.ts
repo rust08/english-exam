@@ -1,3 +1,4 @@
+import { week } from "./week.ts";
 import { intro, steps } from "./lesson.ts";
 import { makeEngine } from "./progress.ts";
 
@@ -15,6 +16,7 @@ export const lessons: Lesson[] = [
     steps,
   },
   practice,
+  ...week,
 ];
 export const engines = Object.fromEntries(
   lessons.map((l) => [l.id, makeEngine(l.steps)]),
@@ -43,31 +45,35 @@ export const course = [
     "The Verb To Be",
     "Представиться, рассказать о себе и задать собеседнику вопрос.",
     "1–7",
-    ["lesson-01", "lesson-02"],
+    ["lesson-01", "lesson-02", "lesson-03"],
   ),
   unit(
     "there",
     "There is / There are",
     "Описать комнату, назвать предметы и прочитать A Busy Day.",
     "8–9, 12–19",
+    ["lesson-04"],
   ),
   unit(
     "friend",
     "My Friend",
     "Описать друга и ответить на вопросы о нём.",
     "22–29",
+    ["lesson-05"],
   ),
   unit(
     "present",
     "Present Simple",
     "Рассказать о привычках и разобраться с окончанием -s.",
     "30–44",
+    ["lesson-06"],
   ),
   unit(
     "day",
     "My Working Day",
     "Прочитать текст и составить рассказ о своём дне.",
     "45–46",
+    ["lesson-07"],
   ),
   unit(
     "past",

@@ -48,3 +48,7 @@ export function lessonAwards(sessions: Session[]) {
   }
   return won;
 }
+
+export function maximum(lessons: { steps: unknown[] }[]) {
+  return lessons.reduce((n, l) => n + l.steps.length, 0);
+}

@@ -1,3 +1,4 @@
+import { weekTest } from "./week.mjs";
 import { revisionTest } from "./revision.mjs";
 import { practiceTest } from "./practice.mjs";
 import { snapshot } from "./snapshot.mjs";
@@ -53,6 +54,7 @@ async function layout(page, name, width) {
     await snapshot(page, "screens/platform/" + width + "-" + name + ".png");
 }
 try {
+  await weekTest(browser, url, useWebkit);
   await practiceTest(browser, url, useWebkit);
   await revisionTest(browser, url, useWebkit);
   await practiceTest(browser, url, useWebkit, true);
@@ -132,7 +134,7 @@ try {
   await open(page, "/");
   await link(page, "Курс").click();
   await link(page, "Конспекты").click();
-  await page.locator(".paper.task").click();
+  await page.locator('.paper.task[href="/notes/to-be"]').click();
   await btn(page, "Печать").waitFor();
   await page.reload();
   await link(page, "Все конспекты").click();
