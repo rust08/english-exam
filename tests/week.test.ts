@@ -9,10 +9,13 @@ import { week } from "../src/week.ts";
 
 test("Пять разделов с конспектами и практикой", () => {
   assert.deepEqual(
-    course.filter((m) => m.lessonIds.length).map((m) => m.id),
+    course
+      .slice(0, 5)
+      .filter((m) => m.lessonIds.length)
+      .map((m) => m.id),
     ["be", "there", "friend", "present", "day"],
   );
-  assert.equal(notes.length, 5);
+  assert.equal(notes.length, 12);
   assert.equal(week.length, 5);
   for (const l of week) {
     assert.ok(l.minutes >= 10 && l.minutes <= 20);
@@ -38,7 +41,8 @@ test("Пять разделов с конспектами и практикой"
 test("Прежние 26 баллов, новый максимум, повторения без двойного зачёта", () => {
   for (const [catalog, limit] of [
     [lessons.slice(0, 2), 26],
-    [lessons, 76],
+    [lessons.slice(0, 7), 76],
+    [lessons, 161],
   ] as const) {
     assert.equal(maximum(catalog), limit);
     const sessions = catalog.map((l, i) => {

@@ -1,3 +1,4 @@
+import { Exam, Results } from "./Exam";
 import { Story, Passage } from "./Study";
 import { explain } from "./feedback";
 import { lessonAwards } from "./summary";
@@ -143,6 +144,8 @@ export function Player({
               К заданиям <ArrowRight />
             </button>
           </>
+        ) : page === "practice" && session.lesson.exam && !p.review ? (
+          <Exam key={lessonId + p.revision} session={session} />
         ) : page === "clock" ? (
           <>
             <b>Перед шагом {p.index + 1}</b>
@@ -208,6 +211,8 @@ export function Player({
                   ? "Часть заданий уже получается без помощи. Продолжай в своём темпе."
                   : "Ты разобрала все примеры. В следующий раз попробуй одно задание без подсказки."}
             </p>
+            {session.lesson.exam && <Results session={session} />}
+            {session.lesson.second && <Story oral={session.lesson.second} />}
             {session.lesson.oral && (
               <Story key={lessonId} oral={session.lesson.oral} />
             )}
@@ -410,10 +415,16 @@ export function Player({
           </>
         )}
       </section>
-      <Link className="back" state={{ lessonId }} to={"/notes/" + note}>
-        <NotebookPen />
-        Открыть конспект
-      </Link>
+      {(!session.lesson.exam || p.review || page === "finish") && (
+        <Link
+          className="back"
+          state={{ lessonId }}
+          to={"/notes/" + (p.review && step.note ? step.note : note)}
+        >
+          <NotebookPen />
+          Открыть конспект
+        </Link>
+      )}
     </>
   );
 }

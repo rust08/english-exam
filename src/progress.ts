@@ -2,6 +2,7 @@ import { steps as firstSteps, type Task } from "./lesson.ts";
 export type Attempt = { value: string; help: boolean };
 type Answers = Record<string, Attempt>;
 export type Progress = {
+  sheet?: Record<string, string>;
   version: 2;
   revision: number;
   page: "home" | "intro" | "practice" | "clock" | "finish";
@@ -39,7 +40,7 @@ export function correct(value: string, answer: string | Task) {
     (a) => normalize(a) === normalize(value),
   );
 }
-export function makeEngine(steps: import("./types.ts").Step[]) {
+export function makeEngine(steps: import("./types.ts").Step[], exam = false) {
   const ids = steps.map((s) => s.id);
   const initial: Progress = {
     version: 2,
@@ -244,6 +245,22 @@ export function makeEngine(steps: import("./types.ts").Step[]) {
       r.index < queue.length
         ? r.index
         : -1;
+    if (exam && !review && r.page === "practice") {
+      const sheet: Record<string, string> = {};
+      if (record(r.sheet))
+        for (const s of steps) {
+          const v = r.sheet[s.id];
+          if (typeof v === "string" && valid({ value: v, help: false }, s.main))
+            sheet[s.id] = v;
+        }
+      return {
+        ...base,
+        answers: {},
+        sheet,
+        index: Math.max(cursor, 0),
+        page: "practice",
+      };
+    }
     if (!review && !Object.keys(answers).length && r.page !== "practice")
       return {
         ...base,

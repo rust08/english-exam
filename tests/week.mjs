@@ -75,10 +75,10 @@ export async function weekTest(browser, url, webkit) {
   await check("today");
   await page.goto(url + "/course");
   await see("Карта курса");
-  assert.equal(await page.locator(".modules a").count(), 7);
-  assert.equal(await page.locator(".modules section:has(a)").count(), 5);
+  assert.equal(await page.locator(".modules a").count(), 17);
+  assert.equal(await page.locator(".modules section:has(a)").count(), 11);
   await check("course");
-  for (const l of lessons.slice(2)) {
+  for (const l of lessons.slice(2, 7)) {
     await page.goto(url);
     await see(l.intro.title);
     await click("Начать");
@@ -194,7 +194,7 @@ export async function weekTest(browser, url, webkit) {
   assert.equal(await page.locator(".won").count(), 3);
   await check("progress");
   await page.goto(url);
-  await see("Занятие завершено");
+  await see(lessons[7].intro.title);
   assert.deepEqual(errors, []);
   await page.close();
   console.log("DEV-04: 26 → 76, five sections, seven widths OK");

@@ -515,3 +515,16 @@ dd {
 .rule-line strong {
   color: #6544a1;
 }
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.exam-grid button {
+  padding: 4px;
+  font-size: 15px;
+}
+.exam-grid [aria-current] {
+  border: 2px solid #795cbb;
+  background: #f3f1ff;
+}
