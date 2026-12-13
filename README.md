@@ -34,7 +34,7 @@
 
 ## Для разработки
 
-Актуальный код находится в [main](https://github.com/rust08/english-exam/tree/main). [Выпуски и готовые сборки](https://github.com/rust08/english-exam/releases) · [Материалы](materials/) · [История разработки и проверки](docs/).
+Актуальный код находится в [main](https://github.com/rust08/english-exam/tree/main). [Выпуск 1.0.1](https://github.com/rust08/english-exam/releases/tag/v1.0.1) · [Скачать готовую сборку](https://github.com/rust08/english-exam/raw/main/releases/english-exam-1.0.1.zip) · [Материалы](materials/) · [История разработки и проверки](docs/).
 
 Для локального запуска нужны Node.js 24 и npm. В корне репозитория выполни
 
