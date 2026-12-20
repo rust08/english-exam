@@ -558,3 +558,14 @@ dd {
 footer a {
   color: inherit;
 }
+
+.linked-footer {
+  flex-wrap: wrap;
+  text-align: center;
+}
+.linked-footer button {
+  max-width: 100%;
+  white-space: normal;
+  min-height: 44px;
+  font-size: 15px;
+}

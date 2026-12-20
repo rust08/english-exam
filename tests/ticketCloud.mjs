@@ -36,6 +36,7 @@ try {
   await done(b);
   await b.context().setOffline(true);
   await input(b).fill("");
+  await click(b, "Синхронизировать сейчас");
   await b
     .locator("footer")
     .getByText(/Нет связи/)
@@ -49,6 +50,7 @@ try {
   await b.context().setOffline(true);
   await input(b).fill("another");
   await input(a).fill("It's winter.");
+  await click(a, "Синхронизировать сейчас");
   await done(a);
   await b.context().setOffline(false);
   await b
@@ -68,6 +70,7 @@ try {
   assert.equal(await input(b).inputValue(), "It's winter.");
   await click(b, "Сдать билет");
   await click(b, "Подтвердить сдачу");
+  await click(b, "Синхронизировать сейчас");
   await done(b);
   await refresh(a);
   assert.ok((await read(a)).current.done);
@@ -75,6 +78,7 @@ try {
   await input(a).fill("second");
   await click(a, "Сдать билет");
   await click(a, "Подтвердить сдачу");
+  await click(a, "Синхронизировать сейчас");
   await done(a);
   await refresh(b);
   const record = await read(b);

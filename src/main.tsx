@@ -1,5 +1,5 @@
 import { Drill } from "./Drill";
-import { useCloud } from "./cloud";
+import { useCloud, sync } from "./cloud";
 import { createRoot } from "react-dom/client";
 import { useEffect } from "react";
 import {
@@ -145,7 +145,7 @@ function App() {
               }
             />
           </Routes>
-          <footer>
+          <footer className={cloud.code ? "linked-footer" : ""}>
             <ShieldCheck />
             {saved ? (
               <Link to="/settings">
@@ -155,6 +155,15 @@ function App() {
               </Link>
             ) : (
               "Не удалось сохранить прогресс на устройстве"
+            )}
+            {cloud.code && pathname !== "/settings" && !cloud.conflict && (
+              <button
+                type="button"
+                disabled={cloud.busy}
+                onClick={() => void sync()}
+              >
+                Синхронизировать сейчас
+              </button>
             )}
           </footer>
         </main>

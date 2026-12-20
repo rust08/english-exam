@@ -58,6 +58,7 @@ try {
   await b.goto(host + "/tickets/phrases");
   await input(b).fill("We go skiing on Sundays.");
   await click(b, "Проверить");
+  await click(b, "Синхронизировать сейчас");
   await done(b);
   await a.reload();
   await done(a);

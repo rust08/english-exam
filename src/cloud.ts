@@ -168,13 +168,46 @@ export function useCloud() {
     () => state,
   );
 }
+// All local saves are immediate. The first unsent change sets one shared
+// deadline across tabs and reloads. Later keystrokes never postpone it.
+const interval = 10 * 60_000;
+const dueKey = link + ".due";
+const waiting = "На устройстве · ожидает отправки";
 let timer = 0,
   pending = false;
+function deadline() {
+  try {
+    const at = Number(localStorage.getItem(dueKey));
+    return Number.isFinite(at) && at > 0
+      ? Math.min(at, Date.now() + interval)
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+function arm(at: number) {
+  clearTimeout(timer);
+  if (!state.busy && !state.conflict) show({ message: waiting });
+  timer = window.setTimeout(
+    () => {
+      if (!document.hidden) refresh();
+    },
+    Math.max(0, at - Date.now()),
+  );
+}
+function clearQueue() {
+  clearTimeout(timer);
+  try {
+    localStorage.removeItem(dueKey);
+  } catch {}
+}
 export function schedule() {
   if (!account()) return;
-  show({ message: "Сохраняю…" });
-  clearTimeout(timer);
-  timer = window.setTimeout(() => void sync(), 650);
+  const at = deadline() || Date.now() + interval;
+  try {
+    localStorage.setItem(dueKey, String(at));
+  } catch {}
+  arm(at);
 }
 export async function sync(join = "", choice?: "here" | "there") {
   if (state.busy) {
@@ -186,6 +219,7 @@ export async function sync(join = "", choice?: "here" | "there") {
     show({ message: "Выбери попытку в настройках" });
     return;
   }
+  clearTimeout(timer);
   show({ busy: true, message: "Синхронизация…" });
   async function run() {
     let a = account();
@@ -197,6 +231,7 @@ export async function sync(join = "", choice?: "here" | "there") {
         if (!/^[a-f0-9]{24}$/.test(code)) throw Error();
         a = { code, base: local };
         localStorage.setItem(link, JSON.stringify(a));
+        clearQueue();
         show({ code, message: "Синхронизировано", conflict: null });
         if (JSON.stringify(snapshot()) !== JSON.stringify(local))
           pending = true;
@@ -229,6 +264,8 @@ export async function sync(join = "", choice?: "here" | "there") {
           !choice
         ) {
           localStorage.setItem(link, JSON.stringify(a));
+          // Recheck the unresolved conflict immediately after a page reload.
+          localStorage.setItem(dueKey, "1");
           show({
             code,
             conflict: { key, here, there },
@@ -257,6 +294,7 @@ export async function sync(join = "", choice?: "here" | "there") {
       if (now[key] === local[key] && value !== local[key]) apply(key, value);
     }
     localStorage.setItem(link, JSON.stringify({ code, base: merged }));
+    clearQueue();
     if (JSON.stringify(now) !== JSON.stringify(local)) pending = true;
     show({
       code,
@@ -269,7 +307,11 @@ export async function sync(join = "", choice?: "here" | "there") {
     else await run();
   } catch (e) {
     const msg = (e as Error).message;
-    if (msg === "409") pending = true;
+    if (msg === "409") {
+      window.setTimeout(() => {
+        if (account() && !state.busy && !state.conflict) void sync();
+      }, 1500);
+    }
     show({
       message:
         msg === "404"
@@ -289,6 +331,7 @@ export async function sync(join = "", choice?: "here" | "there") {
 export function disconnect() {
   if (state.busy) return;
   localStorage.removeItem(link);
+  clearQueue();
   show({
     code: "",
     message: "Устройство отключено. Прогресс остался здесь.",
@@ -298,18 +341,30 @@ export function disconnect() {
 function refresh() {
   const code = account()?.code || "";
   if (code !== state.code) show({ code, conflict: null, message: "" });
-  if (code && !state.busy && !state.conflict) void sync();
+  if (!code || state.busy || state.conflict) return;
+  const at = deadline();
+  if (at > Date.now()) arm(at);
+  else void sync();
 }
 window.addEventListener("storage", (e) => {
   if (e.key === link && account()?.code !== state.code) refresh();
+  if (e.key === dueKey && account()) {
+    if (deadline()) arm(deadline());
+    else {
+      clearTimeout(timer);
+      if (!state.busy && !state.conflict && state.message === waiting)
+        show({ message: "Синхронизировано" });
+    }
+  }
 });
-window.addEventListener("online", refresh);
+window.addEventListener("online", () => {
+  if (account() && !state.busy && !state.conflict) void sync();
+});
 window.addEventListener("focus", refresh);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
-  else if (account() && !state.conflict) void sync();
 });
 setInterval(() => {
   if (!document.hidden) refresh();
-}, 45000);
+}, interval);
 refresh();

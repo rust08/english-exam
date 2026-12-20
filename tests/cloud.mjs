@@ -58,7 +58,7 @@ try {
   await b.goto(host + exam);
   assert.equal(await b.locator("input").inputValue(), "do");
   await b.locator("input").fill("does");
-  await b.waitForTimeout(1200);
+  await btn(b, "Синхронизировать сейчас");
   await done(b);
   await a.reload();
   await done(a);
@@ -73,6 +73,7 @@ try {
   await btn(a, "Сдать тест");
   await btn(a, "Подтвердить сдачу");
   await a.locator(".again").first().waitFor();
+  await btn(a, "Синхронизировать сейчас");
   await done(a);
   await b.reload();
   await b.locator(".again").first().waitFor();
