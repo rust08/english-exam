@@ -1,3 +1,4 @@
+import { schedule } from "./cloud";
 import { useState, useEffect } from "react";
 import { lessons, engines, type Lesson } from "./catalog.ts";
 import { confirmAwards, type Progress } from "./progress.ts";
@@ -25,7 +26,10 @@ export function useProgress() {
         const current = load(l);
         if (current.saved)
           set((prev) =>
-            current.p.revision > prev[l.id].p.revision
+            current.p.revision > prev[l.id].p.revision ||
+            (event?.key === l.storage &&
+              !!localStorage.getItem("kamchatka.cloud.v1") &&
+              JSON.stringify(current.p) !== JSON.stringify(prev[l.id].p))
               ? { ...prev, [l.id]: current }
               : prev,
           );
@@ -59,6 +63,7 @@ export function useProgress() {
         }
         if (isCurrent && !isCurrent()) return;
         localStorage.setItem(storage, JSON.stringify(next));
+        schedule();
         publish(next, true);
       }
       try {

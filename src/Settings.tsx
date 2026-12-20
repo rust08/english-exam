@@ -1,3 +1,4 @@
+import { SyncPanel } from "./SyncPanel";
 import { usePrefs } from "./preferences";
 import { useVoices, voiceId, Listen } from "./Audio";
 import { intro } from "./lesson";
@@ -7,6 +8,7 @@ export function Settings() {
   return (
     <>
       <h1>Настройки</h1>
+      <SyncPanel />
       <section className="card settings">
         <h3>Озвучка</h3>
         {list.length ? (
@@ -58,12 +60,6 @@ export function Settings() {
           />
           Уменьшить анимации
         </label>
-        <h3>Где мой прогресс?</h3>
-        <p>
-          Ответы, значки и настройки остаются в этом браузере на этом
-          устройстве. При очистке данных сайта они удалятся. Синхронизации между
-          устройствами пока нет.
-        </p>
       </section>
     </>
   );

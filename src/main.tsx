@@ -1,3 +1,4 @@
+import { useCloud } from "./cloud";
 import { createRoot } from "react-dom/client";
 import { useEffect } from "react";
 import {
@@ -40,6 +41,7 @@ const nav = [
 ] as const;
 function App() {
   const sessions = useProgress();
+  const cloud = useCloud();
   const prefs = usePreferences();
   const { pathname } = useLocation();
   const player = pathname.startsWith("/lesson/");
@@ -131,9 +133,15 @@ function App() {
           </Routes>
           <footer>
             <ShieldCheck />
-            {saved
-              ? "Прогресс хранится на этом устройстве"
-              : "Не удалось сохранить прогресс на устройстве"}
+            {saved ? (
+              <Link to="/settings">
+                {cloud.code
+                  ? cloud.message || "Обновляю…"
+                  : "Прогресс на этом устройстве · Подключить второе"}
+              </Link>
+            ) : (
+              "Не удалось сохранить прогресс на устройстве"
+            )}
           </footer>
         </main>
       </div>

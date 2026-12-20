@@ -1,0 +1,261 @@
+import { useSyncExternalStore } from "react";
+import { lessons, engines } from "./catalog";
+type Data = Record<string, string>;
+const link = "kamchatka.cloud.v1",
+  prefix = "kamchatka.diary.v1.";
+type Account = { code: string; base: Data };
+function account(): Account | null {
+  try {
+    return JSON.parse(localStorage.getItem(link) || "null");
+  } catch {
+    return null;
+  }
+}
+function snapshot() {
+  const data: Data = {};
+  for (const l of lessons) {
+    const raw =
+      localStorage.getItem(l.storage) ??
+      (l.legacy ? localStorage.getItem(l.legacy) : null);
+    if (!raw) continue;
+    const p = engines[l.id].restore(raw);
+    if (!p.revision && p.page === "home" && !Object.keys(p.answers).length)
+      continue;
+    let draft;
+    if (l.exam && p.page === "practice" && !p.review) {
+      try {
+        const d = JSON.parse(
+          localStorage.getItem(l.storage + ".draft") || "null",
+        );
+        if (
+          d?.id === l.steps[p.index].id + "." + p.revision &&
+          typeof d.value === "string"
+        )
+          draft = d;
+      } catch {}
+    }
+    data[l.id] = JSON.stringify({ raw, draft });
+  }
+  for (const k of Object.keys(localStorage)) {
+    if (
+      k.startsWith(prefix) &&
+      /^(star|read|copied)\.[\w-]+$/.test(k.slice(prefix.length))
+    )
+      data[k.slice(prefix.length)] =
+        localStorage.getItem(k) === "true" ? "true" : "false";
+  }
+  return data;
+}
+function unpack(id: string, value: string) {
+  const { raw, draft } = JSON.parse(value);
+  if (typeof raw !== "string") throw Error();
+  const p = engines[id].restore(raw);
+  if (!p.revision && p.page === "home" && !Object.keys(p.answers).length)
+    throw Error();
+  return { raw, draft, p };
+}
+export function detail(id: string, value: string) {
+  const { p, draft } = unpack(id, value);
+  return (
+    engines[id].results(p).points +
+    " б. · " +
+    (p.page === "finish" ? "завершено" : "шаг " + (p.index + 1)) +
+    (draft ? " · черновик" : "")
+  );
+}
+function apply(key: string, value: string) {
+  const l = lessons.find((l) => l.id === key);
+  if (l) {
+    const { raw, draft } = unpack(key, value);
+    if (l.exam) {
+      if (draft)
+        localStorage.setItem(l.storage + ".draft", JSON.stringify(draft));
+      else localStorage.removeItem(l.storage + ".draft");
+      sessionStorage.removeItem(l.storage + ".draft");
+    }
+    localStorage.setItem(l.storage, raw);
+    window.dispatchEvent(new StorageEvent("storage", { key: l.storage }));
+    if (l.exam)
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: l.storage + ".draft" }),
+      );
+  } else if (/^(star|read|copied)\.[\w-]+$/.test(key)) {
+    localStorage.setItem(prefix + key, value);
+    window.dispatchEvent(new StorageEvent("storage", { key: prefix + key }));
+  }
+}
+async function api(action: string, code: string, data?: Data, tag?: string) {
+  const r = await fetch("/api/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Course-Key": code },
+    body: JSON.stringify({ action, data, tag }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(16000),
+  });
+  if (!r.ok) throw Error(String(r.status));
+  const out = await r.json();
+  if (!out.tag || (action === "read" && !out.data)) throw Error();
+  return out;
+}
+type Conflict = { key: string; here: string; there: string };
+const listeners = new Set<() => void>();
+let state = {
+  code: account()?.code || "",
+  message: "",
+  conflict: null as Conflict | null,
+  busy: false,
+};
+function show(p: Partial<typeof state>) {
+  state = { ...state, ...p };
+  listeners.forEach((fn) => fn());
+}
+export function useCloud() {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => {
+        listeners.delete(cb);
+      };
+    },
+    () => state,
+  );
+}
+let timer = 0,
+  pending = false;
+export function schedule() {
+  if (!account()) return;
+  show({ message: "Сохраняю…" });
+  clearTimeout(timer);
+  timer = window.setTimeout(() => void sync(), 650);
+}
+export async function sync(join = "", choice?: "here" | "there") {
+  if (state.busy) {
+    pending = true;
+    return;
+  }
+  const old = state.conflict;
+  if (old && !choice && !join && state.code === account()?.code) {
+    show({ message: "Выбери попытку в настройках" });
+    return;
+  }
+  show({ busy: true, message: "Синхронизация…" });
+  async function run() {
+    let a = account();
+    if (join && !a) {
+      const local = snapshot();
+      localStorage.setItem(link + ".backup", JSON.stringify(local));
+      if (join === "create") {
+        const { code } = await api("create", "", local);
+        if (!/^[a-f0-9]{24}$/.test(code)) throw Error();
+        a = { code, base: local };
+        localStorage.setItem(link, JSON.stringify(a));
+        show({ code, message: "Синхронизировано", conflict: null });
+        if (JSON.stringify(snapshot()) !== JSON.stringify(local))
+          pending = true;
+        return;
+      }
+      a = { code: join, base: {} };
+    }
+    if (!a) return;
+    const { code, base } = a;
+    const { data, tag }: { data: Data; tag: string } = await api("read", code);
+    if (!join && account()?.code !== code) return;
+    const local = snapshot(),
+      merged = { ...data };
+    for (const key of Object.keys(data))
+      if (key.startsWith("lesson-")) unpack(key, data[key]);
+    for (const [key, here] of Object.entries(local)) {
+      const there = data[key];
+      if (here === there || (there && base[key] === here)) continue;
+      if (there && key.startsWith("lesson-") && base[key] !== there) {
+        if (
+          old?.key !== key ||
+          old.here !== here ||
+          old.there !== there ||
+          !choice
+        ) {
+          localStorage.setItem(link, JSON.stringify(a));
+          show({
+            code,
+            conflict: { key, here, there },
+            message: "Выбери попытку в настройках",
+          });
+          return;
+        }
+        localStorage.setItem(
+          link + ".backup." + key,
+          JSON.stringify({ here, there }),
+        );
+        if (choice === "there") {
+          base[key] = here;
+          continue;
+        }
+        base[key] = there;
+      }
+      merged[key] = here;
+    }
+    if (JSON.stringify(data) !== JSON.stringify(merged))
+      await api("write", code, merged, tag);
+    if (!join && account()?.code !== code) return;
+    const now = snapshot();
+    if (join) localStorage.setItem(link, JSON.stringify(a));
+    for (const [key, value] of Object.entries(merged)) {
+      if (now[key] === local[key] && value !== local[key]) apply(key, value);
+    }
+    localStorage.setItem(link, JSON.stringify({ code, base: merged }));
+    if (JSON.stringify(now) !== JSON.stringify(local)) pending = true;
+    show({
+      code,
+      message: pending ? "Сохраняю…" : "Синхронизировано",
+      conflict: null,
+    });
+  }
+  try {
+    if (navigator.locks) await navigator.locks.request(link, run);
+    else await run();
+  } catch (e) {
+    const msg = (e as Error).message;
+    if (msg === "409") pending = true;
+    show({
+      message:
+        msg === "404"
+          ? "Код не найден. Проверь его."
+          : msg === "409"
+            ? "Обновляю…"
+            : "Нет связи с облаком. Проверь интернет и повтори.",
+    });
+  } finally {
+    show({ busy: false });
+    if (pending) {
+      pending = false;
+      schedule();
+    }
+  }
+}
+export function disconnect() {
+  if (state.busy) return;
+  localStorage.removeItem(link);
+  show({
+    code: "",
+    message: "Устройство отключено. Прогресс остался здесь.",
+    conflict: null,
+  });
+}
+function refresh() {
+  const code = account()?.code || "";
+  if (code !== state.code) show({ code, conflict: null, message: "" });
+  if (code && !state.busy && !state.conflict) void sync();
+}
+window.addEventListener("storage", (e) => {
+  if (e.key === link && account()?.code !== state.code) refresh();
+});
+window.addEventListener("online", refresh);
+window.addEventListener("focus", refresh);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+  else if (account() && !state.conflict) void sync();
+});
+setInterval(() => {
+  if (!document.hidden) refresh();
+}, 45000);
+refresh();

@@ -1,3 +1,4 @@
+import { schedule } from "./cloud";
 import { useEffect, useRef, useState } from "react";
 import type { Session } from "./useProgress";
 
@@ -71,6 +72,7 @@ export function useExamDraft({ lesson, p, saved, engine }: Session) {
         return;
       }
       localStorage.setItem(key, JSON.stringify({ id, value: next }));
+      schedule();
       receive(next);
     } catch {
       setStatus("failed");

@@ -528,3 +528,33 @@ dd {
   border: 2px solid #795cbb;
   background: #f3f1ff;
 }
+.sync-panel {
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.sync-panel button {
+  margin: 8px 0;
+  max-width: 100%;
+  white-space: normal;
+}
+.sync-panel input[readonly] {
+  font: 600 clamp(13px, 3.8vw, 16px) monospace;
+  padding: 6px;
+  letter-spacing: -0.4px;
+}
+.sync-panel .row {
+  flex-wrap: wrap;
+}
+.sync-panel [role="status"] {
+  display: block;
+  color: #644098;
+  margin-top: 10px;
+}
+.sync-choice {
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff1e9;
+}
+footer a {
+  color: inherit;
+}

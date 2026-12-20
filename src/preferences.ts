@@ -1,3 +1,4 @@
+import { schedule } from "./cloud";
 import { createContext, useContext, useEffect, useState } from "react";
 const defaults = { voice: "", speed: 0.83, reduced: false };
 type Prefs = typeof defaults &
@@ -35,6 +36,7 @@ export function usePreferences() {
     let saved = true;
     try {
       localStorage.setItem(prefix + key, String(value));
+      if (key.includes(".")) schedule();
     } catch {
       saved = false;
     }
