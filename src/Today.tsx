@@ -79,6 +79,12 @@ export function Today({ sessions }: { sessions: Session[] }) {
           До экзамена {left} {unit}
         </span>
       </div>
+      <Link className="paper task ticket-entry" to="/tickets">
+        <PencilLine />
+        <strong>Перевод ситуаций</strong>
+        <span>К экзамену · 3–4 ситуации</span>
+        <ChevronRight />
+      </Link>
       <section className="hero">
         <div className="meta">
           <b>

@@ -1,3 +1,4 @@
+import { Drill } from "./Drill";
 import { useCloud } from "./cloud";
 import { createRoot } from "react-dom/client";
 import { useEffect } from "react";
@@ -26,6 +27,7 @@ import "./shell.css";
 import { Preferences, usePreferences } from "./preferences";
 import { useProgress } from "./useProgress";
 import { Player } from "./Player";
+import { Tickets } from "./Tickets";
 import { Today } from "./Today";
 import { Course } from "./Course";
 import { Notes, Note } from "./NotesPage";
@@ -51,8 +53,11 @@ function App() {
       (player
         ? "Урок"
         : (nav.find(([path]) => path === pathname)?.[1] ??
-          (pathname === "/settings" ? "Настройки" : "Конспект"))) +
-      " · English КамчатГТУ";
+          (pathname.startsWith("/tickets")
+            ? "Перевод ситуаций"
+            : pathname === "/settings"
+              ? "Настройки"
+              : "Конспект"))) + " · English КамчатГТУ";
     window.scrollTo(0, 0);
     if (!player)
       document
@@ -100,6 +105,15 @@ function App() {
           tabIndex={-1}
         >
           <Routes>
+            <Route path="/tickets" element={<Tickets />} />
+            <Route
+              path="/tickets/room"
+              element={<Drill key="room" kind="room" />}
+            />
+            <Route
+              path="/tickets/phrases"
+              element={<Drill key="phrases" kind="phrases" />}
+            />
             <Route path="/" element={<Today sessions={sessions} />} />
             <Route path="/course" element={<Course sessions={sessions} />} />
             {sessions.map((s) => (

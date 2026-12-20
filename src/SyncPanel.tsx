@@ -52,7 +52,14 @@ export function SyncPanel() {
           {conflict && (
             <div className="sync-choice">
               <strong>
-                Занятие {conflict.key.slice(-2)} проходили на обоих устройствах
+                {conflict.key.startsWith("drill.")
+                  ? (conflict.key.includes("room") ? "Комната" : "Выражения") +
+                    " · " +
+                    (Number(conflict.key.split(".")[2]) + 1)
+                  : conflict.key === "tickets.v1"
+                    ? "Перевод ситуаций"
+                    : "Занятие " + conflict.key.slice(-2)}{" "}
+                проходили на обоих устройствах
               </strong>
               <p>
                 Какую попытку оставить общей? Вторая сохранится в резервной
@@ -68,8 +75,8 @@ export function SyncPanel() {
           )}
           <p>
             Перед сменой устройства дождись отметки «Синхронизировано». В
-            обычном уроке сначала проверь ответ. Черновик пробного экзамена
-            сохраняется автоматически.
+            обычном уроке сначала проверь ответ. Черновики билета и теста по
+            грамматике сохраняются автоматически.
           </p>
           <button onClick={() => reveal(!visible)}>
             {visible ? "Скрыть код" : "Показать код"}
