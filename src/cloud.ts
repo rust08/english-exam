@@ -1,5 +1,7 @@
+import { titles } from "./ticket";
 import { useSyncExternalStore } from "react";
 import { lessons, engines } from "./catalog";
+import { ticketKey, validTickets } from "./ticketSchema.mjs";
 type Data = Record<string, string>;
 const link = "kamchatka.cloud.v1",
   prefix = "kamchatka.diary.v1.";
@@ -44,6 +46,8 @@ function snapshot() {
       data[k.slice(prefix.length)] =
         localStorage.getItem(k) === "true" ? "true" : "false";
   }
+  const tickets = localStorage.getItem(ticketKey);
+  if (tickets && validTickets(tickets)) data[ticketKey] = tickets;
   return data;
 }
 function unpack(id: string, value: string) {
@@ -55,6 +59,16 @@ function unpack(id: string, value: string) {
   return { raw, draft, p };
 }
 export function detail(id: string, value: string) {
+  if (id === ticketKey) {
+    const t = JSON.parse(value).current;
+    return t
+      ? t.stories.map((id: string) => titles[id]).join(" · ") +
+          " · " +
+          Object.values(t.answers).filter((v) => String(v).trim()).length +
+          " фраз" +
+          (t.done ? " · сдан" : "")
+      : "Тренировка";
+  }
   const { p, draft } = unpack(id, value);
   return (
     engines[id].results(p).points +
@@ -65,7 +79,12 @@ export function detail(id: string, value: string) {
 }
 function apply(key: string, value: string) {
   const l = lessons.find((l) => l.id === key);
-  if (l) {
+  if (key === ticketKey) {
+    if (validTickets(value)) {
+      localStorage.setItem(key, value);
+      window.dispatchEvent(new StorageEvent("storage", { key }));
+    }
+  } else if (l) {
     const { raw, draft } = unpack(key, value);
     if (l.exam) {
       if (draft)
@@ -167,7 +186,12 @@ export async function sync(join = "", choice?: "here" | "there") {
     for (const [key, here] of Object.entries(local)) {
       const there = data[key];
       if (here === there || (there && base[key] === here)) continue;
-      if (there && key.startsWith("lesson-") && base[key] !== there) {
+      if (
+        there &&
+        (key.startsWith("lesson-") ||
+          (key === ticketKey && validTickets(there))) &&
+        base[key] !== there
+      ) {
         if (
           old?.key !== key ||
           old.here !== here ||

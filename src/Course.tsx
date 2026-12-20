@@ -1,13 +1,14 @@
 import { moduleStatus, lessonStats } from "./summary";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, BookOpen } from "lucide-react";
 import type { Session } from "./useProgress";
 import { course } from "./catalog";
 export function Course({ sessions }: { sessions: Session[] }) {
+  const navigate = useNavigate();
   return (
     <>
       <h1>Карта курса</h1>
-      <p>От первых фраз до итогового теста по пособию КамчатГТУ.</p>
+      <p>От первых фраз до перевода ситуаций по пособию КамчатГТУ.</p>
       <div className="modules">
         {course.map((m, i) => {
           const available = sessions.filter((s) =>
@@ -31,6 +32,14 @@ export function Course({ sessions }: { sessions: Session[] }) {
               <h3 lang="en">{m.title}</h3>
               <p>{m.description}</p>
               <small>{m.source}</small>
+              {m.id === "final" && (
+                <button
+                  className="primary"
+                  onClick={() => navigate("/tickets")}
+                >
+                  Перевод ситуаций
+                </button>
+              )}
               {available.length > 0 && (
                 <>
                   <small>

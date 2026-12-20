@@ -26,6 +26,7 @@ import "./shell.css";
 import { Preferences, usePreferences } from "./preferences";
 import { useProgress } from "./useProgress";
 import { Player } from "./Player";
+import { Tickets } from "./Tickets";
 import { Today } from "./Today";
 import { Course } from "./Course";
 import { Notes, Note } from "./NotesPage";
@@ -51,8 +52,11 @@ function App() {
       (player
         ? "Урок"
         : (nav.find(([path]) => path === pathname)?.[1] ??
-          (pathname === "/settings" ? "Настройки" : "Конспект"))) +
-      " · English КамчатГТУ";
+          (pathname === "/tickets"
+            ? "Перевод ситуаций"
+            : pathname === "/settings"
+              ? "Настройки"
+              : "Конспект"))) + " · English КамчатГТУ";
     window.scrollTo(0, 0);
     if (!player)
       document
@@ -100,6 +104,7 @@ function App() {
           tabIndex={-1}
         >
           <Routes>
+            <Route path="/tickets" element={<Tickets />} />
             <Route path="/" element={<Today sessions={sessions} />} />
             <Route path="/course" element={<Course sessions={sessions} />} />
             {sessions.map((s) => (

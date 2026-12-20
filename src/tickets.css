@@ -1,0 +1,125 @@
+.diary .ticket-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: #eee8ff;
+  color: #574095;
+  margin: 14px 0;
+  padding: 16px 20px;
+  border-radius: 22px;
+  text-decoration: none;
+}
+.ticket-entry span {
+  font-size: 15px;
+}
+.tickets {
+  max-width: 780px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.tickets .paper {
+  margin: 14px 0;
+  padding: clamp(14px, 3vw, 28px);
+  display: block;
+}
+.tickets .row {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.tickets button {
+  white-space: normal;
+  min-height: 46px;
+  max-width: 100%;
+  font-size: 16px;
+}
+.tickets button[aria-pressed="true"] {
+  background: #7154b9;
+  color: white;
+}
+.tabs6 button {
+  flex: 1 1 42%;
+}
+.tickets select,
+.tickets input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 8px 0;
+  background: white;
+  border: 2px solid #ded5f6;
+  font: inherit;
+  color: inherit;
+  scroll-margin-block: 120px;
+}
+.tickets form {
+  display: block;
+}
+.tickets .line6 {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 10px;
+  color: inherit;
+  font-weight: 600;
+}
+.tickets .line6 span {
+  color: #7457ae;
+  font-weight: 900;
+}
+.tickets .line6[aria-current] {
+  background: #eee8ff;
+  font-weight: 850;
+}
+.writing6 {
+  border-top: 1px solid #eee6f6;
+  padding-top: 16px;
+  margin-top: 14px;
+}
+.tickets summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px;
+  font-weight: 800;
+  color: #63469b;
+}
+.tickets .breakdown {
+  background: #fff5e9;
+}
+.tickets h1 {
+  font-size: clamp(27px, 5vw, 39px);
+}
+.tickets strong[lang] {
+  font-size: 21px;
+  display: block;
+}
+.tickets button:focus-visible {
+  outline: 3px solid #6445ac;
+}
+.tickets .breakdown {
+  scroll-margin-top: 18px;
+}
+.tickets .writing6 small {
+  min-height: 24px;
+}
+@media (max-width: 480px) {
+  .tickets .line6 {
+    padding: 8px 5px;
+  }
+  .tickets .row {
+    gap: 7px;
+  }
+  .tickets h2 {
+    font-size: 23px;
+  }
+  .tickets .tabs6 button {
+    padding-inline: 7px;
+  }
+  .tickets summary {
+    padding-inline: 3px;
+  }
+}

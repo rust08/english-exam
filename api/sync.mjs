@@ -1,3 +1,4 @@
+import { ticketKey, validTickets } from "../src/ticketSchema.mjs";
 import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
 import { randomBytes, createHash } from "node:crypto";
 
@@ -38,11 +39,12 @@ export default async function handler(req, res) {
       !data ||
       typeof data !== "object" ||
       Array.isArray(data) ||
-      Object.entries(data).some(
-        ([k, v]) =>
-          !/^lesson-(0[1-9]|1[0-7])$|^(star|read|copied)\.[\w-]{1,60}$/.test(
-            k,
-          ) || typeof v !== "string",
+      Object.entries(data).some(([k, v]) =>
+        k === ticketKey
+          ? !validTickets(v)
+          : !/^lesson-(0[1-9]|1[0-7])$|^(star|read|copied)\.[\w-]{1,60}$/.test(
+              k,
+            ) || typeof v !== "string",
       )
     )
       return res.status(400).end();
