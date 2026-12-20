@@ -52,9 +52,13 @@ export function SyncPanel() {
           {conflict && (
             <div className="sync-choice">
               <strong>
-                {conflict.key === "tickets.v1"
-                  ? "Перевод ситуаций"
-                  : "Занятие " + conflict.key.slice(-2)}{" "}
+                {conflict.key.startsWith("drill.")
+                  ? (conflict.key.includes("room") ? "Комната" : "Выражения") +
+                    " · " +
+                    (Number(conflict.key.split(".")[2]) + 1)
+                  : conflict.key === "tickets.v1"
+                    ? "Перевод ситуаций"
+                    : "Занятие " + conflict.key.slice(-2)}{" "}
                 проходили на обоих устройствах
               </strong>
               <p>

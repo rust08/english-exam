@@ -30,7 +30,7 @@ export function parseBank(raw: string) {
     });
 }
 export type Sentence = ReturnType<typeof parseBank>[number];
-function normalize(v: string) {
+export function normalize(v: string) {
   return v
     .toLowerCase()
     .replace(/[’‘]/g, "'")

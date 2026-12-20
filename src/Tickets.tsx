@@ -324,6 +324,10 @@ export function Tickets() {
           </button>
         ))}
       </div>
+      <div className="drill-links">
+        <Link to="/tickets/room">Где что находится</Link>
+        <Link to="/tickets/phrases">Устойчивые выражения</Link>
+      </div>
       {!saved && (
         <p role="alert">
           Хранилище недоступно. Сохрани ответы отдельно перед выходом.

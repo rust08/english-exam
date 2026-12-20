@@ -1,3 +1,4 @@
+import { Drill } from "./Drill";
 import { useCloud } from "./cloud";
 import { createRoot } from "react-dom/client";
 import { useEffect } from "react";
@@ -52,7 +53,7 @@ function App() {
       (player
         ? "Урок"
         : (nav.find(([path]) => path === pathname)?.[1] ??
-          (pathname === "/tickets"
+          (pathname.startsWith("/tickets")
             ? "Перевод ситуаций"
             : pathname === "/settings"
               ? "Настройки"
@@ -105,6 +106,14 @@ function App() {
         >
           <Routes>
             <Route path="/tickets" element={<Tickets />} />
+            <Route
+              path="/tickets/room"
+              element={<Drill key="room" kind="room" />}
+            />
+            <Route
+              path="/tickets/phrases"
+              element={<Drill key="phrases" kind="phrases" />}
+            />
             <Route path="/" element={<Today sessions={sessions} />} />
             <Route path="/course" element={<Course sessions={sessions} />} />
             {sessions.map((s) => (

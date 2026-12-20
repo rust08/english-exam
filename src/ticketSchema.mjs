@@ -71,3 +71,22 @@ export function validTickets(raw) {
     return false;
   }
 }
+
+export function isDrill(k) {
+  return /^drill\.(room|phrases)\.([0-9]|1[01])$/.test(k);
+}
+export function validDrill(raw) {
+  try {
+    if (typeof raw !== "string" || raw.length > 2200) return false;
+    const pair = JSON.parse(raw);
+    return (
+      Array.isArray(pair) &&
+      pair.length === 2 &&
+      text(pair[0]) &&
+      ["draft", "repeat", "matched", "self"].includes(pair[1]) &&
+      (!["matched", "self"].includes(pair[1]) || !!pair[0].trim())
+    );
+  } catch {
+    return false;
+  }
+}

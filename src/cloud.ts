@@ -1,7 +1,12 @@
 import { titles } from "./ticket";
 import { useSyncExternalStore } from "react";
 import { lessons, engines } from "./catalog";
-import { ticketKey, validTickets } from "./ticketSchema.mjs";
+import {
+  ticketKey,
+  validTickets,
+  isDrill,
+  validDrill,
+} from "./ticketSchema.mjs";
 type Data = Record<string, string>;
 const link = "kamchatka.cloud.v1",
   prefix = "kamchatka.diary.v1.";
@@ -39,6 +44,10 @@ function snapshot() {
     data[l.id] = JSON.stringify({ raw, draft });
   }
   for (const k of Object.keys(localStorage)) {
+    if (isDrill(k)) {
+      const item = localStorage.getItem(k);
+      if (item && validDrill(item)) data[k] = item;
+    }
     if (
       k.startsWith(prefix) &&
       /^(star|read|copied)\.[\w-]+$/.test(k.slice(prefix.length))
@@ -59,6 +68,21 @@ function unpack(id: string, value: string) {
   return { raw, draft, p };
 }
 export function detail(id: string, value: string) {
+  if (isDrill(id)) {
+    const [answer, status] = JSON.parse(value);
+    return (
+      (answer || "Без ответа") +
+      " · " +
+      (
+        {
+          draft: "черновик",
+          self: "самопроверка",
+          matched: "совпало",
+          repeat: "повторить",
+        } as Record<string, string>
+      )[status]
+    );
+  }
   if (id === ticketKey) {
     const t = JSON.parse(value).current;
     return t
@@ -79,7 +103,12 @@ export function detail(id: string, value: string) {
 }
 function apply(key: string, value: string) {
   const l = lessons.find((l) => l.id === key);
-  if (key === ticketKey) {
+  if (isDrill(key)) {
+    if (validDrill(value)) {
+      localStorage.setItem(key, value);
+      window.dispatchEvent(new StorageEvent("storage", { key }));
+    }
+  } else if (key === ticketKey) {
     if (validTickets(value)) {
       localStorage.setItem(key, value);
       window.dispatchEvent(new StorageEvent("storage", { key }));
@@ -189,6 +218,7 @@ export async function sync(join = "", choice?: "here" | "there") {
       if (
         there &&
         (key.startsWith("lesson-") ||
+          (isDrill(key) && validDrill(there)) ||
           (key === ticketKey && validTickets(there))) &&
         base[key] !== there
       ) {

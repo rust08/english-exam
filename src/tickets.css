@@ -123,3 +123,130 @@
     padding-inline: 3px;
   }
 }
+.drill-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.drill-links a,
+.drills .guide {
+  border-radius: 18px;
+  background: #fce8e7;
+  padding: 10px 12px;
+  font-weight: 800;
+  color: #653f62;
+}
+.drill-links a {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 15px;
+  min-height: 46px;
+  text-decoration: none;
+}
+.drill-links a:last-child {
+  background: #e1f2fe;
+  color: #355076;
+}
+.drills .guide {
+  margin-block: 14px;
+  background: #eee9fd;
+  padding: 5px 12px;
+}
+.drills .guide p {
+  font-weight: 600;
+}
+.drills .paper {
+  margin-top: 10px;
+}
+.drills .room-scene {
+  margin: 10px auto 14px;
+  max-width: 470px;
+}
+.drills .room-scene svg {
+  height: auto;
+  aspect-ratio: 350 / 170;
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+}
+.drills .room-scene .selected {
+  filter: drop-shadow(0 0 4px #9651ed);
+  stroke: #6328ab;
+  stroke-width: 3;
+}
+.drills figcaption {
+  font-size: 14px;
+  line-height: 1.3;
+  color: #685e75;
+  margin-top: 6px;
+}
+.drills label {
+  font-weight: 850;
+  font-size: 19px;
+}
+.drills textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 17px;
+  color: inherit;
+  background: white;
+  border-radius: 16px;
+  border: 2px solid #c8b9ed;
+  margin: 10px 0 4px;
+  padding: 10px;
+  resize: vertical;
+  scroll-margin-block: 100px;
+}
+.drills .stage {
+  font-weight: 800;
+  color: #724576;
+  background: #fff0d9;
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+.drills .breakdown {
+  border-radius: 16px;
+  padding: 14px;
+  margin-block: 12px;
+}
+.drills .audio {
+  margin-block: 8px;
+  text-align: left;
+}
+.drills .between {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.drills .between button {
+  padding-inline: 10px;
+  gap: 3px;
+}
+@media (max-width: 380px) {
+  .drills .row button {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .drill-links a {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+}
+.drills .guide summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.drills .guide summary::-webkit-details-marker {
+  display: none;
+}
+.drills .guide summary::after {
+  content: "+";
+  font-size: 22px;
+}
+.drills .guide[open] summary::after {
+  content: "−";
+}
