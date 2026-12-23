@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCloud, sync, detail, disconnect } from "./cloud";
 export function SyncPanel() {
-  const { code, message, conflict, busy } = useCloud();
+  const { code, message, conflict, busy, migrate } = useCloud();
   const [input, setInput] = useState("");
   const [visible, reveal] = useState(false);
   const clean = input.toLowerCase().replace(/[\s-]/g, "");
@@ -14,7 +14,7 @@ export function SyncPanel() {
           <p>
             На устройстве, где уже занимаешься, создай код. На втором введи его
             ниже. Ответы, баллы, значки и закладки будут храниться в закрытом
-            облаке Vercel и на устройстве.
+            облаке и на устройстве.
           </p>
           <button
             className="primary"
@@ -49,6 +49,23 @@ export function SyncPanel() {
         </>
       ) : (
         <>
+          {migrate && (
+            <div className="sync-choice">
+              <strong>Первый перенос в новое облако</strong>
+              <p>
+                Проверь баллы и скачай копию ниже. Нажми эту кнопку только на
+                устройстве с самым свежим прогрессом. На втором устройстве потом
+                нажми «Синхронизировать сейчас».
+              </p>
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => void sync("", "migrate")}
+              >
+                Перенести с этого устройства
+              </button>
+            </div>
+          )}
           {conflict && (
             <div className="sync-choice">
               <strong>

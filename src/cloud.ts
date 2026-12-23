@@ -18,7 +18,7 @@ function account(): Account | null {
     return null;
   }
 }
-function snapshot() {
+export function snapshot() {
   const data: Data = {};
   for (const l of lessons) {
     const raw =
@@ -59,7 +59,7 @@ function snapshot() {
   if (tickets && validTickets(tickets)) data[ticketKey] = tickets;
   return data;
 }
-function unpack(id: string, value: string) {
+export function unpack(id: string, value: string) {
   const { raw, draft } = JSON.parse(value);
   if (typeof raw !== "string") throw Error();
   const p = engines[id].restore(raw);
@@ -101,7 +101,7 @@ export function detail(id: string, value: string) {
     (draft ? " · черновик" : "")
   );
 }
-function apply(key: string, value: string) {
+export function apply(key: string, value: string) {
   const l = lessons.find((l) => l.id === key);
   if (isDrill(key)) {
     if (validDrill(value)) {
@@ -152,6 +152,7 @@ let state = {
   message: "",
   conflict: null as Conflict | null,
   busy: false,
+  migrate: false,
 };
 function show(p: Partial<typeof state>) {
   state = { ...state, ...p };
@@ -209,7 +210,7 @@ export function schedule() {
   } catch {}
   arm(at);
 }
-export async function sync(join = "", choice?: "here" | "there") {
+export async function sync(join = "", choice?: "here" | "there" | "migrate") {
   if (state.busy) {
     pending = true;
     return;
@@ -241,15 +242,39 @@ export async function sync(join = "", choice?: "here" | "there") {
     }
     if (!a) return;
     const { code, base } = a;
+    if (choice === "migrate" && state.migrate && state.code === code && !join) {
+      const current = snapshot();
+      if (!Object.keys(current).length) throw Error("empty");
+      localStorage.setItem(link + ".beforeMove", JSON.stringify(current));
+      await api("migrate", code, current);
+      if (account()?.code !== code) return;
+      localStorage.setItem(link, JSON.stringify({ code, base: current }));
+      clearQueue();
+      show({ migrate: false, message: "Синхронизировано", conflict: null });
+      if (JSON.stringify(snapshot()) !== JSON.stringify(current))
+        pending = true;
+      return;
+    }
     const { data, tag }: { data: Data; tag: string } = await api("read", code);
     if (!join && account()?.code !== code) return;
+    show({ migrate: false });
     const local = snapshot(),
       merged = { ...data };
     for (const key of Object.keys(data))
       if (key.startsWith("lesson-")) unpack(key, data[key]);
     for (const [key, here] of Object.entries(local)) {
       const there = data[key];
-      if (here === there || (there && base[key] === here)) continue;
+      if (here === there) continue;
+      if (there && base[key] === here) {
+        // A device with an older cloud baseline may be the only remaining
+        // copy of a completed lesson. Never downgrade it silently.
+        if (!key.startsWith("lesson-")) continue;
+        const engine = engines[key];
+        const saved = engine.results(unpack(key, here).p);
+        const incoming = engine.results(unpack(key, there).p);
+        if (saved.points <= incoming.points && (!saved.badge || incoming.badge))
+          continue;
+      }
       if (
         there &&
         (key.startsWith("lesson-") ||
@@ -285,7 +310,7 @@ export async function sync(join = "", choice?: "here" | "there") {
       }
       merged[key] = here;
     }
-    if (JSON.stringify(data) !== JSON.stringify(merged))
+    if (Object.keys(merged).some((k) => data[k] !== merged[k]))
       await api("write", code, merged, tag);
     if (!join && account()?.code !== code) return;
     const now = snapshot();
@@ -313,12 +338,17 @@ export async function sync(join = "", choice?: "here" | "there") {
       }, 1500);
     }
     show({
+      migrate: msg === "410" && !!account() && !join,
       message:
-        msg === "404"
-          ? "Код не найден. Проверь его."
-          : msg === "409"
-            ? "Обновляю…"
-            : "Нет связи с облаком. Проверь интернет и повтори.",
+        msg === "empty"
+          ? "На этом устройстве пока нет результатов."
+          : msg === "410" && !join
+            ? "Нужно перенести прогресс. Открой настройки на устройстве с последними результатами."
+            : msg === "404" || msg === "410"
+              ? "Код не найден. Проверь его."
+              : msg === "409"
+                ? "Обновляю…"
+                : "Нет связи с облаком. Сохрани копию в настройках и повтори позже.",
     });
   } finally {
     show({ busy: false });
@@ -334,6 +364,7 @@ export function disconnect() {
   clearQueue();
   show({
     code: "",
+    migrate: false,
     message: "Устройство отключено. Прогресс остался здесь.",
     conflict: null,
   });

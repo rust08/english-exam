@@ -1,3 +1,4 @@
+import { Backup } from "./Backup";
 import { SyncPanel } from "./SyncPanel";
 import { usePrefs } from "./preferences";
 import { useVoices, voiceId, Listen } from "./Audio";
@@ -9,6 +10,7 @@ export function Settings() {
     <>
       <h1>Настройки</h1>
       <SyncPanel />
+      <Backup />
       <section className="card settings">
         <h3>Озвучка</h3>
         {list.length ? (
