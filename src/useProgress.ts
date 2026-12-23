@@ -15,7 +15,7 @@ function load(l: Lesson) {
     return { p: engines[l.id].initial, saved: false };
   }
 }
-export function useProgress() {
+export function useProgress(marked = false) {
   const [state, set] = useState(() =>
     Object.fromEntries(lessons.map((l) => [l.id, load(l)])),
   );
@@ -73,13 +73,17 @@ export function useProgress() {
         publish(next, false);
       }
     }
+    const result = engine.results(p);
     return {
+      ...(marked && !result.badge && (id === "lesson-02" || id === "lesson-03")
+        ? { restored: true }
+        : {}),
       lesson,
       p,
       saved,
       change,
       engine,
-      result: engine.results(p),
+      result,
       pending: engine.pending(p),
     };
   });

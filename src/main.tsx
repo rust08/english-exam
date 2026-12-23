@@ -1,3 +1,4 @@
+import { Restore, completionKey } from "./Restore";
 import { Drill } from "./Drill";
 import { useCloud, sync } from "./cloud";
 import { createRoot } from "react-dom/client";
@@ -42,9 +43,9 @@ const nav = [
   ["/progress", "Прогресс", Award],
 ] as const;
 function App() {
-  const sessions = useProgress();
   const cloud = useCloud();
   const prefs = usePreferences();
+  const sessions = useProgress(!!prefs.prefs[completionKey]);
   const { pathname } = useLocation();
   const player = pathname.startsWith("/lesson/");
   const saved = prefs.saved && sessions.every((s) => s.saved);
@@ -55,9 +56,11 @@ function App() {
         : (nav.find(([path]) => path === pathname)?.[1] ??
           (pathname.startsWith("/tickets")
             ? "Перевод ситуаций"
-            : pathname === "/settings"
-              ? "Настройки"
-              : "Конспект"))) + " · English КамчатГТУ";
+            : pathname === "/restore"
+              ? "Восстановление"
+              : pathname === "/settings"
+                ? "Настройки"
+                : "Конспект"))) + " · English КамчатГТУ";
     window.scrollTo(0, 0);
     if (!player)
       document
@@ -115,6 +118,7 @@ function App() {
               element={<Drill key="phrases" kind="phrases" />}
             />
             <Route path="/" element={<Today sessions={sessions} />} />
+            <Route path="/restore" element={<Restore sessions={sessions} />} />
             <Route path="/course" element={<Course sessions={sessions} />} />
             {sessions.map((s) => (
               <Route

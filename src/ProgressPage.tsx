@@ -68,15 +68,17 @@ export function Progress({ sessions }: { sessions: Session[] }) {
         Баллы учитывают выполненные задания. Оценка на экзамене от них не
         зависит.
       </small>
-      {sessions.map(({ lesson, p, result, engine }) => (
+      {sessions.map(({ lesson, p, result, engine, restored }) => (
         <section className="paper" key={lesson.id}>
           <h3>{lesson.intro.title}</h3>
           <small>
-            {p.review
-              ? "Повторение ошибок"
-              : p.original
-                ? "Повторное прохождение"
-                : "Первое прохождение"}
+            {restored
+              ? "Завершено · отметка восстановлена"
+              : p.review
+                ? "Повторение ошибок"
+                : p.original
+                  ? "Повторное прохождение"
+                  : "Первое прохождение"}
           </small>
           {lesson.exam && (
             <small>
@@ -84,7 +86,11 @@ export function Progress({ sessions }: { sessions: Session[] }) {
               {p.page === "finish" && !p.review && " · Тест сдан"}
             </small>
           )}
-          <Breakdown r={result} exam={lesson.exam} />
+          {restored && !result.completed ? (
+            <p>Подробные ответы пока не загружены.</p>
+          ) : (
+            <Breakdown r={result} exam={lesson.exam} />
+          )}
           {p.original && (
             <details>
               <summary>Первое прохождение</summary>

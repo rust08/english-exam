@@ -48,8 +48,10 @@ export function Today({ sessions }: { sessions: Session[] }) {
     two: "дня",
   }[new Intl.PluralRules("ru").select(left)];
   const current =
-    sessions.find((s) => s.p.page !== "home" && s.p.page !== "finish") ??
-    sessions.find((s) => s.p.page === "home") ??
+    sessions.find(
+      (s) => !s.restored && s.p.page !== "home" && s.p.page !== "finish",
+    ) ??
+    sessions.find((s) => !s.restored && s.p.page === "home") ??
     sessions[sessions.length - 1];
   const { lesson, p, result } = current;
   const marked =

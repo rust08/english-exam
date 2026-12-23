@@ -1,11 +1,11 @@
 import type { Session } from "./useProgress";
 import type { AwardId } from "./achievements";
-type Stats = Pick<Session, "result" | "pending">;
+type Stats = Pick<Session, "result" | "pending" | "restored">;
 export function totals(sessions: Stats[]) {
   return sessions.reduce(
-    (sum, { result, pending }) => ({
+    (sum, { result, pending, restored }) => ({
       points: sum.points + result.points,
-      completed: sum.completed + Number(result.badge),
+      completed: sum.completed + Number(result.badge || !!restored),
       review: sum.review + pending.length,
     }),
     { points: 0, completed: 0, review: 0 },

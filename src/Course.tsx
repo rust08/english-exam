@@ -14,7 +14,9 @@ export function Course({ sessions }: { sessions: Session[] }) {
           const available = sessions.filter((s) =>
             m.lessonIds.includes(s.lesson.id),
           );
-          const completed = available.filter((s) => s.result.badge).length;
+          const completed = available.filter(
+            (s) => s.result.badge || s.restored,
+          ).length;
           const active = available.some((s) => s.p.page !== "home");
           return (
             <section className="paper" key={m.id}>
@@ -60,14 +62,18 @@ export function Course({ sessions }: { sessions: Session[] }) {
                         <BookOpen />
                         <div>
                           {lesson.intro.title}
-                          <small>
-                            {result.badge
-                              ? "Завершено"
-                              : p.page === "home"
-                                ? "Доступно"
-                                : "В процессе"}{" "}
-                            · {main} из {total} шагов
-                          </small>
+                          {session.restored ? (
+                            <small>Завершено · отметка восстановлена</small>
+                          ) : (
+                            <small>
+                              {result.badge
+                                ? "Завершено"
+                                : p.page === "home"
+                                  ? "Доступно"
+                                  : "В процессе"}{" "}
+                              · {main} из {total} шагов
+                            </small>
+                          )}
                           {practice && (
                             <small>
                               {practice.label} · {practice.done} из{" "}
